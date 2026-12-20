@@ -1,0 +1,873 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>try{var s=(JSON.parse(localStorage.getItem('srm.v1')).settings||{}).theme||'dark',d=s==='dark'||(s==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){document.documentElement.dataset.theme='dark'}</script><title>Tracking method</title><link rel="stylesheet" href="css/fonts.css"><style>
+:root{--cb-blue-active:#1d4ed8;--cb-blue-electric:#3b82f6;--cb-blue-ice:#eff6ff;--cb-blue-light:#93c5fd;--cb-blue-pale:#dbeafe;--cb-blue-sky:#60a5fa;--cb-err:#ef4444;--cb-navy:#1e3a8a;--cb-ok-ink:#065f46;--cb-ok-pale:#d1fae5;--cb-ok:#10b981;--cb-slate-verydark:#0f172a;--cb-slate-dark:#1e293b;--cb-slate:#334155;--cb-slate-mid:#475569;--cb-text-muted:#64748b;--cb-warn-ink:#92400e;--cb-warn-pale:#fef3c7;--cb-warn:#f59e0b;--cb-line:#e2e8f0;
+--canvas:var(--cb-blue-ice);--surface:#ffffff;--fill:var(--cb-blue-ice);--line:var(--cb-blue-pale);--head:var(--cb-navy);--text:var(--cb-slate-verydark);--muted:var(--cb-text-muted);--accent:var(--cb-blue-electric);--accent-soft:var(--cb-blue-pale);
+--err-tint:rgba(239,68,68,.1);--err-ink:#ef4444;--r-md:12px;--r-lg:18px;--r-xl:24px;--ease:cubic-bezier(.22,1,.36,1);
+--f-body:'Inter','Noto Sans Malayalam',sans-serif;--f-display:'Space Grotesk','Anek Malayalam',sans-serif;--shadow:0 6px 24px rgba(30,58,138,.08)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--canvas);font:400 15.5px/1.7 var(--f-body);color:var(--text);display:flex;justify-content:center}
+.ph{width:100%;max-width:430px;min-height:100vh;position:relative;padding:14px 14px 120px}
+/* progress */
+.pg{position:sticky;top:0;z-index:5;background:var(--canvas);padding:6px 0 10px}
+.pg-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.pg-top b{font:700 15px/1.2 var(--f-display);color:var(--head)}
+.pg-top span{font:600 12px/1 var(--f-body);color:var(--muted)}
+.bar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.bar i{height:5px;border-radius:9px;background:var(--line);overflow:hidden;position:relative}
+.bar i.done{background:var(--accent)}
+.bar i.now::after{content:"";position:absolute;inset:0;width:var(--p,0%);background:var(--accent);border-radius:9px;transition:width .2s}
+/* cards */
+.card{display:none;animation:in .45s var(--ease) both}
+.card.on{display:block}
+@keyframes in{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.card.back{animation-name:inb}@keyframes inb{from{opacity:0;transform:translateX(-24px)}}
+h2{font:700 20px/1.4 var(--f-display);color:var(--head);margin:6px 2px 12px;display:flex;gap:10px;align-items:center}
+h2 .ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:#ffffff}
+h3{font:700 16px/1.45 var(--f-display);color:var(--head);margin:0 0 8px}
+p+p{margin-top:10px}
+.box{background:var(--surface);border-radius:var(--r-lg);padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.box.tint{background:var(--fill);box-shadow:inset 0 0 0 1.5px var(--line)}
+.ayah{position:relative;background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#ffffff;border-radius:var(--r-lg);padding:16px 16px 14px;margin-bottom:14px}
+.ayah small{display:inline-block;font:700 11.5px/1 var(--f-body);letter-spacing:.04em;background:rgba(255,255,255,.16);padding:5px 9px;border-radius:99px;margin-bottom:8px}
+.ayah p{font-size:15.5px;line-height:1.75}
+.k{color:var(--head);font-weight:700}
+/* card1 compare */
+.cmp{display:grid;gap:12px;margin-bottom:14px}
+.mode{border-radius:var(--r-lg);padding:14px;background:var(--surface);box-shadow:var(--shadow)}
+.mode.ap{box-shadow:inset 0 0 0 1.5px var(--cb-line)}
+.mode.it{box-shadow:inset 0 0 0 2px var(--accent),var(--shadow)}
+.tag{display:inline-flex;gap:6px;align-items:center;font:700 13px/1 var(--f-display);padding:6px 10px;border-radius:99px;margin-bottom:10px}
+.ap .tag{background:#e2e8f0;color:#475569}.it .tag{background:var(--accent-soft);color:var(--cb-blue-active)}
+.flow{position:relative;height:54px;margin:4px 2px 12px}
+.flow .ln{position:absolute;left:30px;right:30px;top:20px;height:3px;border-radius:3px;background:var(--cb-line)}
+.it .flow .ln{background:var(--cb-blue-pale)}
+.nd{position:absolute;top:8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 var(--f-body);color:#ffffff}
+.nd.s{left:16px;background:var(--cb-slate-mid)}.nd.r{right:16px;background:var(--cb-slate-mid)}
+.it .nd.s,.it .nd.r{background:var(--accent)}
+.nd.p{left:calc(50% - 16px);width:32px;height:32px;top:6px;border-radius:10px;background:var(--cb-ok);font-size:13px}.dot{z-index:2}
+.nl{position:absolute;top:40px;font:600 10.5px/1 var(--f-body);color:var(--muted)}
+.dot{position:absolute;top:15px;left:30px;width:13px;height:13px;border-radius:50%;background:var(--cb-warn);box-shadow:0 0 0 4px rgba(245,158,11,.25)}
+.ap .dot{animation:fast 2.4s linear infinite}
+.it .dot{background:var(--cb-blue-active);box-shadow:0 0 0 4px rgba(59,130,246,.25);animation:slow 4.8s var(--ease) infinite}
+@keyframes fast{0%{left:30px;opacity:0}8%{opacity:1}40%{left:calc(100% - 44px);opacity:1}55%,100%{left:calc(100% - 44px);opacity:0}}
+@keyframes slow{0%{left:30px;opacity:0}6%{opacity:1}28%{left:calc(50% - 6px)}62%{left:calc(50% - 6px)}85%{left:calc(100% - 44px);opacity:1}95%,100%{left:calc(100% - 44px);opacity:0}}
+.it .nd.p{animation:pz 4.8s infinite}
+@keyframes pz{0%,26%{box-shadow:0 0 0 0 rgba(16,185,129,0)}34%{box-shadow:0 0 0 8px rgba(16,185,129,.25)}60%{box-shadow:0 0 0 0 rgba(16,185,129,0)}100%{box-shadow:none}}
+.mode p{font-size:14.5px;line-height:1.65}
+/* discount visual */
+.disc{background:var(--cb-warn-pale);border-radius:var(--r-lg);padding:16px;margin-bottom:14px}
+.disc h3{color:var(--cb-warn-ink)}
+.scale{position:relative;height:118px;margin:6px 0 10px}
+.road{position:absolute;left:8px;right:8px;bottom:22px;height:2px;background:repeating-linear-gradient(90deg,#f59e0b 0 8px,transparent 8px 14px)}
+.coin{position:absolute;bottom:26px;border-radius:50%;display:grid;place-items:center;text-align:center;font:700 11px/1.15 var(--f-body);color:#ffffff}
+.now{left:14px;width:64px;height:64px;background:var(--cb-warn)}
+.later{left:96px;width:76px;height:76px;background:var(--cb-ok);animation:far 6s var(--ease) infinite;transform-origin:bottom center}
+@keyframes far{0%{left:96px;transform:scale(1)}35%,55%{left:calc(100% - 70px);transform:scale(.42)}75%,100%{left:calc(100% - 96px);transform:scale(1)}}
+.plab{position:absolute;right:6px;top:0;font:700 11px/1 var(--f-body);color:#ffffff;background:var(--accent);padding:6px 9px;border-radius:99px;opacity:0;animation:pl 6s infinite}
+@keyframes pl{0%,55%{opacity:0;transform:translateY(4px)}62%,92%{opacity:1;transform:none}100%{opacity:0}}
+.dlab{position:absolute;bottom:0;font:600 11px/1 var(--f-body);color:var(--cb-warn-ink)}
+.two{display:grid;gap:10px}
+.pz{border-radius:var(--r-md);padding:12px 14px}
+.pz.b{background:var(--err-tint);box-shadow:inset 0 3px 0 var(--cb-err)}
+.pz.g{background:var(--cb-ok-pale);box-shadow:inset 0 3px 0 var(--cb-ok)}
+.pz b{display:block;font:700 14.5px/1.4 var(--f-display);margin-bottom:4px}
+.pz.b b{color:var(--err-ink)}.pz.g b{color:var(--cb-ok-ink)}
+.pz p{font-size:14.5px;line-height:1.65}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:99px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line);font:600 13.5px/1.2 var(--f-body);color:var(--text)}
+.chip.on{background:var(--accent);color:#ffffff;box-shadow:none}
+.chip.lk{color:var(--muted)}
+.chip.ot{box-shadow:inset 0 0 0 1.5px var(--line-2,#93c5fd);border:0;background:transparent;outline:1.5px dashed var(--cb-blue-light);outline-offset:-1.5px}
+.chip .n{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:rgba(255,255,255,.25)}
+.hint{font-size:13px;color:var(--muted);line-height:1.6}
+/* stepper */
+.stp{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0 10px}
+.stp button{border:0;cursor:pointer;border-radius:12px;padding:8px 2px 7px;background:var(--fill);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--head);font:700 15px/1 var(--f-display);display:flex;flex-direction:column;align-items:center;gap:5px;transition:.25s var(--ease)}
+.stp button small{font:600 10px/1.15 var(--f-body);color:var(--muted)}
+.stp button.on{background:var(--accent);color:#ffffff;box-shadow:0 6px 16px rgba(59,130,246,.35);transform:translateY(-2px)}
+.stp button.on small{color:#dbeafe}
+.stp button.seen:not(.on){box-shadow:inset 0 0 0 1.5px var(--accent)}
+.sp{display:none;animation:fade .35s var(--ease)}
+.sp.on{display:block}@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.sp h3 span{color:var(--accent)}
+.quote{margin:10px 0;padding:10px 14px;border-radius:var(--r-md);background:var(--accent-soft);color:var(--cb-blue-active);font-weight:600}
+.note{font-size:13.5px;color:var(--muted);line-height:1.6}
+.more{margin-top:12px;width:100%;border:0;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:var(--r-md);background:var(--cb-blue-active);color:#ffffff;font:700 14px/1.3 var(--f-display)}
+.more i{transition:transform .3s;font-style:normal}
+.more.op i{transform:rotate(180deg)}
+.mbody{display:none;margin-top:10px;padding:14px;border-radius:var(--r-md);background:var(--fill);box-shadow:inset 0 0 0 1.5px var(--line)}
+.mbody.on{display:block;animation:fade .35s var(--ease)}
+.lw{width:100%;height:auto;margin:4px 0 10px}
+.lw .w{stroke-dasharray:300;stroke-dashoffset:300;animation:draw 2.6s var(--ease) .2s forwards}
+.lw .l{stroke-dasharray:300;stroke-dashoffset:300;animation:draw 2.6s var(--ease) .2s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.mbody ol{padding-inline-start:20px;font-size:14px;line-height:1.65}.mbody li+li{margin-top:6px}
+/* eval */
+.ev{display:grid;gap:8px;margin:10px 0}
+.ev div{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:var(--r-md);background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line);font-size:14px;line-height:1.45}
+.ev i{flex:none;width:14px;height:14px;border-radius:50%}
+.g i{background:var(--cb-ok)}.y i{background:var(--cb-warn)}.r i{background:var(--cb-err)}.z i{background:rgba(16,185,129,.42)}
+.days{display:flex;gap:6px;margin:10px 0 4px}
+.days i{flex:1;height:26px;border-radius:8px;background:var(--line);animation:fill .4s var(--ease) both}
+.days i:nth-child(1){animation-delay:.2s}.days i:nth-child(2){animation-delay:.45s}.days i:nth-child(3){animation-delay:.7s}.days i:nth-child(4){animation-delay:.95s}.days i:nth-child(5){animation-delay:1.2s}.days i:nth-child(6){animation-delay:1.45s}.days i:nth-child(7){animation-delay:1.7s}
+@keyframes fill{to{background:var(--cb-ok)}}
+.warn{background:var(--cb-warn-pale);border-radius:var(--r-md);padding:12px 14px;font-size:14px;line-height:1.6;color:var(--cb-warn-ink);box-shadow:inset 0 3px 0 var(--cb-warn)}
+/* footer */
+.ft{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;padding-bottom:calc(14px + env(safe-area-inset-bottom));padding:10px 14px 14px;background:linear-gradient(transparent,var(--canvas) 30%)}
+.ft p{font-size:12.5px;text-align:center;color:var(--muted);margin-bottom:8px;transition:color .3s}
+.ft p.rd{color:var(--cb-blue-active);font-weight:600}
+.nav{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.nav button{border:0;cursor:pointer;height:50px;border-radius:14px;font:700 15px/1 var(--f-display)}
+.bk{background:var(--surface);color:var(--head);box-shadow:inset 0 0 0 1.5px var(--line)}
+.bk:disabled{opacity:.4}
+.nx{background:var(--cb-blue-pale);color:var(--cb-blue-active);transition:.3s var(--ease)}
+.nx.rd{background:var(--accent);color:#ffffff;box-shadow:0 8px 20px rgba(59,130,246,.35);animation:nud 1.6s ease-in-out 2}
+@keyframes nud{50%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.days i{background:var(--cb-ok)}.lw .w,.lw .l{stroke-dashoffset:0}}
+
+.box p,.disc p,.pz p,.mode p{font-size:15px;line-height:1.75}
+.h2s{font-size:17.5px}
+.ic.r{background:var(--cb-err)}.ic.g{background:var(--cb-ok)}
+.endl{margin:18px 4px 6px;text-align:center;font:600 13.5px/1.6 var(--f-body);color:var(--cb-blue-active);background:var(--accent-soft);padding:10px 12px;border-radius:12px}
+.hl{background:var(--accent);color:#ffffff;border-radius:var(--r-lg);padding:14px 16px;font:700 15.5px/1.6 var(--f-display);margin-bottom:14px}
+.cap{text-align:center;font:700 13.5px/1.6 var(--f-display);color:var(--head)}
+.loop{width:100%;height:auto;color:var(--head);margin:6px 0}
+.loop rect{fill:#93c5fd;transition:fill .3s}
+.loop .arc{transform-origin:160px 115px;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loop .n rect{animation:lit 6s infinite}.loop .n2 rect{animation-delay:1.5s}.loop .n3 rect{animation-delay:3s}.loop .n4 rect{animation-delay:4.5s}
+@keyframes lit{0%,20%{fill:#1d4ed8}26%,100%{fill:#93c5fd}}
+.stg{background:var(--surface);border-radius:var(--r-lg);padding:14px;box-shadow:var(--shadow);margin-bottom:14px}
+.stg p{font-size:14.5px;line-height:1.7}
+.stgs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.stgs b{text-align:center;font:700 12.5px/1.2 var(--f-display);padding:9px 4px;border-radius:10px;background:var(--fill);color:var(--muted)}
+.stgs b.cur{background:var(--accent);color:#ffffff}
+.day{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:2px 0 8px;height:46px;background:linear-gradient(90deg,#fef3c7,#dbeafe 40%,#93c5fd 70%,#1e3a8a);border-radius:12px;padding:6px}
+.day i{display:grid;place-items:end center;border-right:2px dashed rgba(255,255,255,.9)}
+.day i:last-child{border:0}
+.day b{font:700 10.5px/1 var(--f-body);color:#ffffff;background:var(--cb-blue-active);padding:4px 6px;border-radius:99px;animation:pop .5s var(--ease) both;animation-delay:var(--d)}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.qs{display:grid;gap:8px;margin-top:10px}
+.q{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--fill);font-weight:600;font-size:14.5px}
+.q span{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#ffffff;font:700 12px/1 var(--f-body)}
+.mot{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.mot span{font:600 13px/1.2 var(--f-body);padding:8px 11px;border-radius:99px}
+.m0{background:#e2e8f0;color:var(--cb-slate-mid)}.m1{background:var(--accent);color:#ffffff}
+.chip.on.gg{background:var(--cb-ok)}
+.pz.o1{background:var(--err-tint);box-shadow:inset 0 3px 0 var(--cb-err)}
+.pz.o2{background:var(--cb-warn-pale);box-shadow:inset 0 3px 0 var(--cb-warn)}
+.two{margin:10px 0}
+.myth{background:var(--cb-ok-pale);border-radius:12px;padding:12px 14px;box-shadow:inset 0 3px 0 var(--cb-ok)}
+.ev.two2{grid-template-columns:1fr 1fr}
+.sp>p,.sp .myth{font-size:15px;line-height:1.75}
+.ayah.big{padding:20px 16px}
+.done{position:fixed;inset:0;display:none;place-items:center;background:rgba(15,23,42,0.65);z-index:20}
+.done.on{display:grid;animation:fade .3s}
+.done>div{background:#ffffff;border-radius:20px;padding:24px;width:min(340px,86vw);text-align:center}
+.dk{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:var(--cb-ok);color:#ffffff;font-size:28px}
+.done b{font:700 18px/1.3 var(--f-display);color:var(--head)}.done p{font-size:14px;color:var(--muted);margin:8px 0 14px}
+.done button{border:0;height:46px;width:100%;border-radius:12px;background:var(--accent);color:#ffffff;font:700 15px/1 var(--f-display)}
+.nl.pl{left:calc(50% - 16px);color:#065f46;font-weight:700}
+/* v4 additions — palette only */
+.ico{width:20px;height:20px;flex:none}
+.hero{display:flex;gap:12px;align-items:center;padding:16px;margin:4px 0 14px;border-radius:var(--r-xl);background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:#ffffff;box-shadow:0 14px 40px rgba(30,58,138,.18)}
+.hero.red{background:linear-gradient(135deg,#1e3a8a,#ef4444)}.hero.green{background:linear-gradient(135deg,#1e3a8a,#10b981)}
+.hero .hi{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.15)}
+.hero .hi .ico{width:28px;height:28px}
+.hero small{display:block;font:700 11.5px/1.2 var(--f-body);letter-spacing:.04em;opacity:.85}
+.hero h2{margin:2px 0 0;color:#ffffff;font-size:19px}
+.sh{margin:18px 2px 10px}
+.box{display:flex;gap:12px}
+.box .bi{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--accent-soft);color:#1d4ed8}
+.bt{flex:1;min-width:0}.bt>p+p{margin-top:10px}
+.box h3{display:flex;gap:8px;align-items:center}.box h3 .ico{color:#3b82f6}
+.box.q2{background:linear-gradient(135deg,#ffffff,#eff6ff)}
+.chain{list-style:none;padding:0;margin:0 0 14px;position:relative}
+.chain::before{content:"";position:absolute;left:19px;top:20px;bottom:20px;width:2px;background:#dbeafe}
+.chain li{position:relative;display:flex;gap:12px;align-items:flex-start;background:var(--surface);border-radius:16px;padding:12px 14px 12px 10px;margin-bottom:8px;box-shadow:0 2px 8px rgba(30,58,138,.05)}
+.chain .cn{flex:none;position:relative;z-index:1;width:20px;height:20px;margin:3px 0 0;border-radius:50%;display:grid;place-items:center;color:#3b82f6}
+.chain .cn .ico{width:20px;height:20px}
+.chain p{font-size:15px;line-height:1.72}
+mark{background:linear-gradient(transparent 58%,#dbeafe 58%) no-repeat 0 0/0% 100%;color:inherit;font-weight:700;transition:background-size .9s var(--ease) .25s}
+.in mark,.rv.in mark{background-size:100% 100%}
+.vs{text-align:center;color:#3b82f6;font:700 20px/1 var(--f-body);margin:-4px 0}
+.skyw{margin:0 0 14px}.sky{width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 6px 24px rgba(30,58,138,.08)}
+.q span{flex:none}
+.m1{display:inline-flex;gap:6px;align-items:center}.m1 .ico{width:16px;height:16px}
+.lbl{margin-top:10px!important;font:700 12.5px/1.2 var(--f-body);color:#64748b}
+.chip .lk{width:14px;height:14px;color:#64748b}
+.chip.lk{gap:5px}
+.hl{display:flex;gap:10px;align-items:center}.hl .ico{flex:none;width:24px;height:24px}
+.warn{display:flex;gap:10px;align-items:flex-start}.warn .ico{flex:none;width:20px;height:20px;margin-top:2px;color:#f59e0b}
+.warn p{font-size:14px;line-height:1.6;margin:0}
+.loop .n rect{fill:#93c5fd}
+/* stepper v4 */
+.stp button{padding:9px 2px 8px;gap:4px;position:relative}
+.stp button .ico{width:20px;height:20px}
+.stp button:not(.seen)::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#f59e0b}
+.cnt{font:600 12.5px/1 var(--f-body);color:#64748b;margin:-2px 0 10px!important;text-align:center}
+.cnt b{color:#1d4ed8}
+.cnt.ok{color:#065f46}.cnt.ok b{color:#065f46}
+.sp{background:var(--fill);border-radius:14px;padding:14px;box-shadow:inset 0 0 0 1.5px #dbeafe}
+.sph{display:flex;gap:10px;align-items:center;margin-bottom:8px}.sph span{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:#3b82f6;color:#ffffff}
+.sph h3{margin:0}
+.nxs{margin-top:12px;width:100%;border:0;height:42px;border-radius:12px;background:#dbeafe;color:#1d4ed8;font:700 14px/1 var(--f-display);cursor:pointer}
+.gotit{margin-top:12px;width:100%;border:0;height:44px;border-radius:12px;background:#10b981;color:#ffffff;font:700 15px/1 var(--f-display);cursor:pointer}
+.endl{cursor:default}.endl.todo{background:#fef3c7;color:#92400e;cursor:pointer}
+/* reveal */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .55s var(--ease),transform .55s var(--ease);transition-delay:calc(var(--i,0)*70ms)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}mark{background-size:100% 100%}}
+/* ===== v5 — varied components, COLOR.html palette only ===== */
+.ad{width:18px;height:18px}
+/* chain v5: bordered rows + icon circles (fix 9/10) */
+.chain li{box-shadow:inset 0 0 0 1px #dbeafe,0 2px 8px rgba(30,58,138,.05);padding:12px 14px 12px 10px}
+.chain::before{left:25px;top:24px;bottom:24px;width:2px;background:#93c5fd}
+.chain .cn{width:32px;height:32px;margin:0;border-radius:50%;background:#dbeafe;color:#1d4ed8;box-shadow:0 0 0 4px #ffffff}
+.chain .cn .ico{width:17px;height:17px}
+.chain.alt li{box-shadow:inset 0 3px 0 #3b82f6,inset 0 0 0 1px #dbeafe}
+.chain.alt .cn{background:#1d4ed8;color:#ffffff}
+.chain.flat{margin:4px 0 0}.chain.flat li{background:#eff6ff;box-shadow:none}
+.chain.flat .cn{background:#ffffff;box-shadow:0 0 0 4px #eff6ff}
+.chain.g .cn{background:#d1fae5;color:#065f46}.chain.g::before{background:#10b981;opacity:.5}
+.chain.mini::before{display:none}.chain.mini{margin:8px 0}.chain.mini li{background:#ffffff}
+.gr{color:#64748b;font-weight:700}.bl{color:#1d4ed8;font-weight:800}
+/* numbered */
+.numbered{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
+.numbered li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:#ffffff;box-shadow:0 2px 8px rgba(30,58,138,.05)}
+.numbered .nb{flex:none;font:800 24px/1 var(--f-display);color:#93c5fd;width:22px;text-align:center;margin-top:2px}
+.numbered p{font-size:15px;line-height:1.72}
+/* vertical flow */
+.flowv{margin:0 0 14px}
+.fv{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#ffffff,#eff6ff);box-shadow:inset 0 0 0 1px #dbeafe}
+.fv span{flex:none;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:#3b82f6;color:#ffffff}
+.fv p{font-size:15px;line-height:1.72}
+.fva{display:flex;justify-content:center;color:#93c5fd;height:22px;align-items:center}
+/* statement */
+.stmt{position:relative;padding:18px 16px 16px;border-radius:20px;background:#ffffff;box-shadow:0 6px 24px rgba(30,58,138,.08);margin-bottom:14px;overflow:hidden}
+.stmt::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:#eff6ff}
+.stmt .si{position:relative;z-index:1;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#1e3a8a;color:#ffffff;margin-bottom:10px}
+.stmt .big{position:relative;z-index:1;font:600 16.5px/1.7 var(--f-body);color:#0f172a}
+.stmt .sub{position:relative;z-index:1;margin-top:10px;padding-top:10px;border-top:1px dashed #dbeafe;font-size:14.5px;color:#334155}
+/* question card */
+.qcard{position:relative;margin-bottom:14px;padding:16px 16px 16px 60px;border-radius:20px;background:#1e3a8a;color:#ffffff}
+.qcard .qm{position:absolute;left:14px;top:16px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#3b82f6;font:800 20px/1 var(--f-display)}
+.qcard .lead{font-size:13.5px;line-height:1.6;color:#dbeafe}
+.qcard .qq{margin-top:6px;font:700 16px/1.65 var(--f-body);color:#ffffff}
+.conn{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:#eff6ff;margin-bottom:4px}
+.conn .ico{flex:none;color:#3b82f6;margin-top:3px}.conn p{font-size:15px;line-height:1.7}
+.branch{width:100%;height:auto;display:block;margin:2px 0 -2px}
+.branch .bl{stroke-dasharray:200;stroke-dashoffset:200}.branch.in .bl{animation:draw 1.2s var(--ease) forwards}
+/* pause boxes structured */
+.pzb{border-radius:18px;padding:14px;background:#ffffff}
+.pzb.b{box-shadow:inset 0 4px 0 #ef4444,0 2px 8px rgba(30,58,138,.05)}.pzb.g{box-shadow:inset 0 4px 0 #10b981,0 2px 8px rgba(30,58,138,.05)}
+.pzb .pt{display:flex;gap:8px;align-items:center;font:700 15px/1.4 var(--f-display);margin:4px 0 8px}
+.pzb.b .pt{color:#ef4444}.pzb.g .pt{color:#065f46}
+.pzb dl{margin:0;display:grid;gap:6px}
+.pzb dt{font:700 11.5px/1 var(--f-body);letter-spacing:.03em;color:#64748b;margin-top:6px}
+.pzb dd{margin:0;font-size:14.5px;line-height:1.65}
+.qs2{display:grid;gap:4px}
+.qchip{display:block;padding:9px 12px;border-radius:12px;font-weight:600;font-size:14px;line-height:1.55}
+.pzb.b .qchip{background:rgba(239,68,68,.1)}.pzb.g .qchip{background:rgba(16,185,129,.12)}
+.qa{display:flex;justify-content:center;color:#93c5fd}
+/* important (discount) */
+.imp{position:relative;margin-top:16px;padding:16px;border-radius:20px;background:#eff6ff;box-shadow:inset 0 3px 0 #3b82f6}
+.itag{display:inline-flex;gap:6px;align-items:center;font:700 12px/1 var(--f-body);padding:6px 10px;border-radius:99px;background:#3b82f6;color:#ffffff}
+.itag .ico{width:14px;height:14px}
+.imp h3{margin:10px 0 2px;color:#1e3a8a}
+.bal{width:100%;height:auto;display:block}
+.bal .beam{transform-origin:160px 40px;animation:tilt 8s var(--ease) infinite}
+.bal .pl,.bal .pr{transform-box:fill-box;transform-origin:50% 0;animation:keep 8s var(--ease) infinite}
+.bal .wl{transform-box:fill-box;transform-origin:50% 100%;animation:grow 8s var(--ease) infinite}
+.bal .pzt{opacity:0;animation:pzt 8s infinite}
+@keyframes tilt{0%,8%{transform:rotate(0)}22%,48%{transform:rotate(-9deg)}62%,92%{transform:rotate(9deg)}100%{transform:rotate(0)}}
+@keyframes keep{0%,8%{transform:rotate(0)}22%,48%{transform:rotate(9deg)}62%,92%{transform:rotate(-9deg)}100%{transform:rotate(0)}}
+@keyframes grow{0%,8%{transform:scale(.45)}48%{transform:scale(.45)}62%,92%{transform:scale(1.15)}100%{transform:scale(.45)}}
+@keyframes pzt{0%,48%{opacity:0}54%,92%{opacity:1}100%{opacity:0}}
+.balcap{position:relative;height:22px;margin:2px 0 4px;text-align:center;font:700 13px/22px var(--f-body)}
+.balcap span{position:absolute;inset:0;animation:cap1 8s infinite}.balcap .c1{color:#64748b}.balcap .c2{color:#1d4ed8;opacity:0;animation-name:cap2}
+@keyframes cap1{0%,48%{opacity:1}54%,100%{opacity:0}}@keyframes cap2{0%,48%{opacity:0}54%,92%{opacity:1}100%{opacity:0}}
+/* contrast */
+.contrast{display:grid;gap:0;margin-bottom:12px;border-radius:18px;overflow:hidden;box-shadow:0 2px 8px rgba(30,58,138,.05)}
+.contrast>div{padding:12px 14px}.contrast small{display:block;font:700 11.5px/1 var(--f-body);letter-spacing:.03em;margin-bottom:6px}
+.ca{background:#e2e8f0}.ca small{color:#475569}.ca p{color:#334155;font-size:15px;line-height:1.7}
+.cb{background:#ffffff;box-shadow:inset 0 3px 0 #3b82f6}.cb small{color:#1d4ed8}.cb p{font-size:15px;line-height:1.72}
+/* loop v2 */
+.loopw{margin:0 0 14px;padding:10px;border-radius:20px;background:#ffffff;box-shadow:0 2px 8px rgba(30,58,138,.05)}
+.loop2{width:100%;height:auto;display:block}
+.loop2 rect{fill:#93c5fd}.loop2 .bd{fill:#1e3a8a}
+.loop2 .grow{animation:thick 8s linear infinite}
+@keyframes thick{0%{stroke-width:2}100%{stroke-width:9}}
+.loop2 [class^=ln] rect{animation:lit2 8s infinite}
+.loop2 .ln1 rect{animation-delay:2s}.loop2 .ln2 rect{animation-delay:4s}.loop2 .ln3 rect{animation-delay:6s}
+@keyframes lit2{0%,18%{fill:#1d4ed8}25%,100%{fill:#93c5fd}}
+/* sky v2 */
+.sky2{width:100%;height:auto;display:block;border-radius:16px;box-shadow:0 6px 24px rgba(30,58,138,.08)}
+/* sections */
+.sec{background:#ffffff;border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 6px 24px rgba(30,58,138,.08)}
+.sec>h3{display:flex;gap:8px;align-items:center;margin-bottom:10px}.sec>h3 .ico{color:#3b82f6}
+.sec.g>h3 .ico{color:#10b981}
+.sec>p{font-size:15px;line-height:1.72}
+/* steps3 (numbered tiles) */
+.steps3{display:grid;gap:10px;margin-bottom:14px}
+.s3{position:relative;padding:14px 14px 14px 52px;border-radius:18px;background:#ffffff;box-shadow:0 2px 8px rgba(30,58,138,.05)}
+.s3n{position:absolute;left:14px;top:14px;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#1e3a8a;color:#ffffff;font:700 13px/1 var(--f-display)}
+.s3 p{font-size:15px;line-height:1.72}
+.pgrid{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-flow:column;grid-template-rows:repeat(5,12px);gap:4px;margin-top:10px}
+.pgrid i{border-radius:4px;background:#dbeafe}.pgrid.in i{animation:pg .3s var(--ease) forwards;animation-delay:var(--d)}
+@keyframes pg{to{background:#10b981}}
+.pglab{margin-top:6px;font:600 11.5px/1 var(--f-body);color:#64748b;text-align:end}
+/* duo */
+.duo{border-radius:20px;padding:16px;background:#ffffff;box-shadow:inset 0 0 0 1px #dbeafe;margin-bottom:14px}
+.duo p{font-size:15px;line-height:1.72}.duo .b2{margin-top:10px;padding-top:10px;border-top:1px dashed #dbeafe}
+.duo.g{box-shadow:inset 0 0 0 1px #d1fae5}
+/* definition */
+.defc{margin-bottom:12px}
+.defc .pr{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;line-height:1.65;color:#334155}.defc .pr .ico{flex:none;color:#f59e0b;margin-top:2px}
+.dterm{margin:10px 0;padding:12px 14px;border-radius:14px;background:#1e3a8a;color:#ffffff}
+.dterm p{font:600 15px/1.7 var(--f-body)}
+.sec.g .dterm{background:#065f46}
+.defc .ld{font:700 13.5px/1.5 var(--f-body);color:#1d4ed8}
+/* step inner */
+.qpair{display:grid;gap:4px}.qp{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#ffffff;box-shadow:inset 0 0 0 1px #dbeafe}
+.qp .ico{flex:none;color:#3b82f6;margin-top:2px}.qp.later .ico{color:#10b981}.qp p{font-size:14.5px;line-height:1.62;font-weight:600}
+.qarr{display:flex;justify-content:center;color:#93c5fd}
+.note2{margin-top:8px;padding:10px 12px;border-radius:12px;background:#ffffff;font-size:13.5px;line-height:1.6;color:#475569;box-shadow:inset 0 3px 0 #93c5fd}
+.quote2{margin:10px 0;padding:12px 14px;border-radius:14px;background:#1d4ed8;color:#ffffff;font:600 15px/1.65 var(--f-body)}
+.trapl{display:flex;gap:8px;align-items:center;font-weight:700;color:#ef4444}.trapl .ico{flex:none}
+.cycle{margin:10px 0;padding:10px;border-radius:14px;background:rgba(239,68,68,.1)}
+.cy{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#ffffff}
+.cy span{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#ef4444;color:#ffffff;font:700 11px/1 var(--f-body)}
+.cy p{font-size:14px;line-height:1.6}
+.cya{display:flex;justify-content:center;color:#ef4444;height:20px;align-items:center}
+.cyb{display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:700;font-size:14px;color:#ef4444}.cyb .ico{flex:none}
+.lead2{margin-top:10px}
+.myth2{margin-top:12px;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1px #d1fae5}
+.myth2 .mc{padding:12px 14px;background:#d1fae5;color:#065f46;font-weight:600;font-size:14.5px;line-height:1.65}
+.msplit{display:grid;gap:1px;background:#d1fae5}
+.msplit>div{background:#ffffff;padding:12px 14px}.msplit small{display:block;font:700 11.5px/1 var(--f-body);color:#10b981;margin-bottom:6px}
+.msplit p{font-size:14.5px;line-height:1.65}
+.mend{display:flex;gap:8px;align-items:flex-start;padding:12px 14px;background:#10b981;color:#ffffff;font-weight:700;font-size:14.5px;line-height:1.6}.mend .ico{flex:none;margin-top:2px}
+/* checks */
+.checks{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.checks li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#eff6ff}
+.checks .ck{flex:none;width:18px;height:18px;margin-top:3px;color:#1d4ed8}
+.checks p{font-size:14.5px;line-height:1.65}
+.checks.soft li{background:#ffffff;box-shadow:inset 0 0 0 1px #e2e8f0}.checks.soft .ck{color:#64748b}
+.sec.g .checks .ck{color:#10b981}
+.sub2{display:flex;gap:6px;align-items:center;margin-top:12px;font:700 13px/1 var(--f-body);color:#475569}.sub2 .ico{width:16px;height:16px}
+/* rules */
+.rh{margin-top:12px;font:700 14px/1.4 var(--f-body);color:#1e3a8a}
+.rules{display:grid;gap:6px;margin-top:8px}
+.rr{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px}
+.rr i{flex:none;width:14px;height:14px;border-radius:50%}
+.rr.g{background:rgba(16,185,129,.12)}.rr.g i{background:#10b981}
+.rr.y{background:rgba(245,158,11,.14)}.rr.y i{background:#f59e0b}
+.rr.r{background:rgba(239,68,68,.1)}.rr.r i{background:#ef4444}
+.rr p{font-size:14.5px;line-height:1.6}
+.ayl{margin:4px 4px 10px;font:700 14px/1.4 var(--f-body);color:#1e3a8a}
+.box.steps,.sec.steps{padding:16px 14px}
+@media (prefers-reduced-motion:reduce){.bal .beam{transform:rotate(9deg)}.bal .wl{transform:scale(1.15)}.bal .pzt{opacity:1}.balcap .c1{opacity:0}.balcap .c2{opacity:1}.pgrid i{background:#10b981}.branch .bl{stroke-dashoffset:0}}
+.opt{margin-top:10px;padding:12px 14px;border-radius:14px;background:#ffffff;display:grid;gap:8px}
+.opt.o1{box-shadow:inset 0 3px 0 #ef4444}.opt.o2{box-shadow:inset 0 3px 0 #3b82f6}
+.opt h4{font:700 14.5px/1.45 var(--f-display);color:#0f172a;margin:2px 0 0}
+.opt p{font-size:14.5px;line-height:1.65}
+.opt .ms{display:flex;gap:6px;align-items:center;font-weight:700;font-size:13px;color:#475569}.opt .ms .ico{width:16px;height:16px}
+.quote3{padding:10px 12px;border-radius:12px;background:#eff6ff;font-weight:600;font-size:14.5px;line-height:1.6;color:#1e3a8a;box-shadow:inset 0 3px 0 #3b82f6}
+.opt .so{display:flex;gap:8px;align-items:flex-start;padding-top:8px;border-top:1px dashed #e2e8f0}.opt .so .ico{flex:none;color:#ef4444;margin-top:3px}
+.opt.o2 .so .ico{color:#3b82f6}
+.msplit small{display:inline-block;padding:3px 8px;border-radius:99px;background:#d1fae5;color:#065f46}
+/* ===== v6 ===== */
+.loop2 [class^=ln] rect{animation:none;fill:#93c5fd;transition:fill .25s,stroke-width .25s;stroke:#dbeafe;stroke-width:0}
+.loop2 g.lit rect{fill:#1d4ed8;stroke-width:4}
+.loop2 .grow{animation:none}
+.loop2 .bd{stroke:#ffffff;stroke-width:2}
+/* branch with end cards */
+.brw{margin:6px 0 10px}
+.brw .branch{width:100%;height:auto;display:block}
+.brends{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:-1px}
+.be{display:flex;gap:6px;align-items:center;justify-content:center;text-align:center;padding:10px 8px;border-radius:14px;font:700 13px/1.4 var(--f-display);color:#ffffff}
+.be .ico{flex:none;width:18px;height:18px}
+.be.b{background:#ef4444}.be.g{background:#10b981}
+.brw.in .bl{animation:draw 1.2s var(--ease) forwards}
+.pzb dt{font-size:12.5px}
+/* discount coins inside imp */
+.imp .scale{background:#ffffff;border-radius:16px;margin:10px 0}
+.imp .dlab{color:#475569}
+.imp .road{background:repeating-linear-gradient(90deg,#93c5fd 0 8px,transparent 8px 14px)}
+/* key points */
+.kpts{margin-bottom:14px;border-radius:20px;background:#ffffff;box-shadow:0 6px 24px rgba(30,58,138,.08);overflow:hidden}
+.kpts ul{list-style:none;margin:0;padding:6px 14px}
+.kpts li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed #dbeafe}
+.kpts li:last-child{border-bottom:0}
+.kpts .kc{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#dbeafe;color:#1d4ed8}
+.kpts .kc .ico{width:17px;height:17px}
+.kpts li p{font-size:15px;line-height:1.72}
+.kkey{display:flex;gap:10px;align-items:center;padding:14px 16px;background:#1e3a8a;color:#ffffff}
+.kkey .ico{flex:none;color:#93c5fd}.kkey p{font:700 15.5px/1.6 var(--f-body)}
+.kpts.g .kc{background:#d1fae5;color:#065f46}.kpts.g li{border-color:#d1fae5}.kpts.g .kkey{background:#065f46}.kpts.g .kkey .ico{color:#d1fae5}
+.stg{margin-top:0}
+/* v7: Arabic ayah */
+.ayah p.ar{font:400 24px/2.05 'Amiri',serif;direction:rtl;text-align:right;color:#ffffff;margin:4px 0 10px;padding-bottom:10px;border-bottom:1px solid rgba(147,197,253,.35);text-wrap:balance;word-spacing:2px}
+.ayah.big p.ar{font-size:27px}
+.ayah{text-align:center}.ayah p.ar{text-align:center}
+.connb{margin:0 0 14px;padding:12px 12px 14px;border-radius:20px;background:#ffffff;box-shadow:inset 0 0 0 1px #dbeafe,0 2px 8px rgba(30,58,138,.05)}
+.connb .conn{margin:0 0 4px}
+.connb .brw{margin:6px 0 0}
+/* ===== v9 ===== */
+/* decision definition */
+.defb{margin:0 0 12px;padding:14px 16px;border-radius:18px;background:#1e3a8a;color:#ffffff}
+.defb .dtag{display:inline-flex;gap:6px;align-items:center;font:700 12px/1 var(--f-body);padding:6px 10px;border-radius:99px;background:#3b82f6;margin-bottom:10px}
+.defb .dtag .ico{width:14px;height:14px}
+.defb p{font:600 15.5px/1.7 var(--f-body)}
+.defb mark{color:#ffffff;background-image:linear-gradient(transparent 58%,rgba(59,130,246,.6) 58%)}
+.defb .d2{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(147,197,253,.45);font-weight:500;color:#dbeafe}
+/* overview */
+.ovl{font:600 15px/1.7 var(--f-body);margin:0 4px 12px}
+.ovs{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:18px;background:#ffffff;margin-bottom:10px;box-shadow:inset 0 3px 0 #3b82f6,0 2px 8px rgba(30,58,138,.05)}
+.ovs.r{box-shadow:inset 0 3px 0 #ef4444,0 2px 8px rgba(30,58,138,.05)}.ovs.g{box-shadow:inset 0 3px 0 #10b981,0 2px 8px rgba(30,58,138,.05)}
+.ovn{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#dbeafe;color:#1d4ed8;font:800 16px/1 var(--f-display)}
+.ovs.r .ovn{background:rgba(239,68,68,.12);color:#ef4444}.ovs.g .ovn{background:#d1fae5;color:#065f46}
+.ovs h3{display:flex;gap:6px;align-items:center;font-size:15px;margin:4px 0 4px}.ovs h3 .ico{width:16px;height:16px;color:#3b82f6}
+.ovs p{font-size:14.5px;line-height:1.65}
+.ovb{margin-top:8px;border:0;cursor:pointer;padding:8px 12px;border-radius:10px;background:#eff6ff;color:#1d4ed8;font:700 13px/1 var(--f-body)}
+/* sky v3 */
+.sky3{width:100%;height:auto;display:block;border-radius:16px;box-shadow:0 6px 24px rgba(30,58,138,.08)}
+.sky3 .pm circle{fill:#ffffff;stroke:#1d4ed8;stroke-width:2;transition:fill .3s,r .3s}
+.sky3 .pm text{fill:#1e3a8a;transition:fill .3s}
+.sky3 .pm.lit circle{fill:#f59e0b;stroke:#ffffff;r:7}
+.sky3 .pm:nth-of-type(n+4) text{fill:#ffffff}
+/* tick (first time) */
+.tickw{display:none;margin:4px 0 0;padding:14px;border-radius:16px;background:#ffffff;box-shadow:inset 0 0 0 2px #3b82f6}
+.card.tickon .tickw{display:block}
+.tick{display:flex;gap:12px;align-items:center;cursor:pointer;font:700 16px/1.3 var(--f-display);color:#1e3a8a}
+.tick input{position:absolute;opacity:0;pointer-events:none}
+.tbox{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;box-shadow:inset 0 0 0 2px #3b82f6;color:transparent;font:800 17px/1 var(--f-body);transition:background .2s,color .2s}
+.tick input:checked+.tbox{background:#10b981;box-shadow:none;color:#ffffff}
+.tick input:disabled~span{opacity:.45}.tick:has(input:disabled){cursor:not-allowed}
+.tkh{margin-top:6px;font-size:12.5px;color:#64748b}.tkh:empty{display:none}
+.endl[hidden]{display:none}
+/* Next truly disabled */
+.nav .nx:disabled{opacity:.45;cursor:not-allowed}
+.bk[hidden]{display:none}.nav:has(.bk[hidden]) .nx{flex:1}
+.bar[hidden]{display:none}
+.gx{border:0;cursor:pointer;width:34px;height:34px;border-radius:50%;background:#dbeafe;color:#1e3a8a;font:700 15px/1 var(--f-body);display:grid;place-items:center}
+.pgr{display:flex;gap:10px;align-items:center}
+/* demo home */
+#home{display:none;max-width:560px;margin:0 auto;padding:22px 16px 40px}
+body.home #home{display:block}body.home .ph,body.home .ft{display:none}
+.hm-top small{font:700 12px/1 var(--f-body);color:#64748b}.hm-top h1{font:800 30px/1.2 var(--f-display);color:#1e3a8a;margin:6px 0}
+.hm-top p{font-size:14px;color:#475569;margin-bottom:16px}
+.hm-card{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:16px;border-radius:18px;background:#1e3a8a;color:#ffffff;margin-bottom:14px}
+.hm-card b{display:flex;gap:8px;align-items:center;font:700 16px/1.3 var(--f-display)}.hm-card .st{font-size:13px;color:#dbeafe;margin-top:4px}
+.hm-card.ok{background:#065f46}
+.hb{border:0;cursor:pointer;padding:10px 14px;border-radius:12px;background:#ffffff;color:#1e3a8a;font:700 14px/1 var(--f-body)}
+.hm-stage{padding:16px;border-radius:18px;background:#ffffff;margin-bottom:12px;box-shadow:0 2px 8px rgba(30,58,138,.06)}
+.hm-stage h2{display:flex;gap:8px;align-items:center;font:700 16px/1.3 var(--f-display);color:#0f172a;margin-bottom:10px}
+.hm-stage h2 span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#dbeafe;color:#1d4ed8}
+.rdb{width:100%;display:flex;gap:8px;align-items:center;border:0;cursor:pointer;padding:12px 14px;border-radius:12px;background:#3b82f6;color:#ffffff;font:700 14px/1.4 var(--f-body);text-align:start}
+.rdb:disabled{background:#e2e8f0;color:#64748b;cursor:not-allowed}
+.hm-stage.fin .rdb{background:#eff6ff;color:#1d4ed8}
+.trk{margin-top:10px;padding:12px;border-radius:12px;background:#eff6ff}
+.trk .lk{display:flex;gap:6px;align-items:center;font-size:13px;color:#475569;margin-bottom:8px}.trk .lk .ico{width:15px;height:15px}
+.hm-stage.fin .trk .lk{display:none}
+.fake{display:flex;flex-wrap:wrap;gap:6px}.fake i{font-style:normal;padding:8px 10px;border-radius:10px;background:#ffffff;font-size:13px;font-weight:600;color:#1e3a8a;box-shadow:inset 0 0 0 1px #dbeafe}
+.fake .w{flex-basis:100%}.fake .d{width:30px;height:30px;padding:0;border-radius:50%}.fake .d.g{background:#10b981}.fake .d.y{background:#f59e0b}.fake .d.r{background:#ef4444}
+.hm-stage:not(.fin) .fake{opacity:.35;filter:grayscale(1);pointer-events:none}
+.hm-stage.closed{opacity:.75}
+.hm-note{font-size:12.5px;color:#64748b;margin-top:14px;line-height:1.6}.hm-note button{border:0;background:none;color:#1d4ed8;font-weight:700;cursor:pointer;text-decoration:underline}
+.opt .mend{background:rgba(16,185,129,.12);color:#065f46;font-weight:600;border-radius:12px}
+.opt .mend .ico{color:#10b981}
+.quote2.qs{background:#eff6ff;color:#0f172a;font-weight:500;box-shadow:inset 0 3px 0 #1d4ed8}
+.quote2.qs b{color:#1d4ed8}
+/* ===== app embed ===== */
+html,body{background:var(--canvas)}
+body{-webkit-tap-highlight-color:transparent}
+.ph{padding-top:calc(14px + env(safe-area-inset-top))}
+.pgr{display:flex;gap:10px;align-items:center}
+.gx{border:0;cursor:pointer;width:34px;height:34px;border-radius:50%;background:var(--line);color:var(--head);font:700 15px/1 var(--f-body);display:grid;place-items:center}
+.ft{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+/* ===== dark theme (COLOR.html palette only) ===== */
+html[data-theme=dark]{--canvas:#0f172a;--surface:#1e293b;--fill:#172554;--line:#334155;--head:#93c5fd;--text:#e2e8f0;--muted:#93c5fd;--accent:#3b82f6;--accent-soft:#172554;--shadow:0 6px 24px rgba(2,6,23,.4)}
+html[data-theme=dark] body{color:#e2e8f0}
+html[data-theme=dark] :is(.stmt,.numbered li,.loopw,.sec,.s3,.kpts,.pzb,.qp,.note2,.cy,.opt,.msplit>div,.checks.soft li,.box,.mode,.stg,.connb,.cb,.chain li,.duo,.imp .scale,.mbody,.sp,.chain.mini li){background:#1e293b}
+html[data-theme=dark] :is(.fv){background:linear-gradient(135deg,#1e293b,#172554);box-shadow:inset 0 0 0 1px #334155}
+html[data-theme=dark] :is(.conn,.checks li,.chain.flat li,.quote3,.imp,.q,.stp button,.ev>div){background:#172554}
+html[data-theme=dark] .chain li{box-shadow:inset 0 0 0 1px #334155}
+html[data-theme=dark] .chain.alt li{box-shadow:inset 0 3px 0 #3b82f6,inset 0 0 0 1px #334155}
+html[data-theme=dark] .chain .cn{background:#172554;color:#93c5fd;box-shadow:0 0 0 4px #0f172a}
+html[data-theme=dark] .chain.flat .cn{background:#1e293b;box-shadow:0 0 0 4px #172554}
+html[data-theme=dark] .chain.g .cn,html[data-theme=dark] .kpts.g .kc{background:rgba(16,185,129,.18);color:#d1fae5}
+html[data-theme=dark] .kpts .kc{background:#172554;color:#93c5fd}
+html[data-theme=dark] .kpts li{border-color:#334155}
+html[data-theme=dark] .stmt::after{background:#172554}
+html[data-theme=dark] .stmt .big,html[data-theme=dark] .opt h4{color:#ffffff}
+html[data-theme=dark] :is(.stmt .sub,.ca p,.defc .pr,.note2){color:#e2e8f0}
+html[data-theme=dark] .ca{background:#334155}.ca small{color:#e2e8f0}
+html[data-theme=dark] .contrast,html[data-theme=dark] .connb{box-shadow:inset 0 0 0 1px #334155}
+html[data-theme=dark] .quote3{color:#dbeafe}
+html[data-theme=dark] .pzb dt,html[data-theme=dark] .pglab,html[data-theme=dark] .opt .ms,html[data-theme=dark] .sub2{color:#93c5fd}
+html[data-theme=dark] .pzb.b .qchip{background:rgba(239,68,68,.16)}html[data-theme=dark] .pzb.g .qchip{background:rgba(16,185,129,.16)}
+html[data-theme=dark] .pzb.g .pt{color:#10b981}
+html[data-theme=dark] .rh,html[data-theme=dark] .ayl,html[data-theme=dark] .defc .ld{color:#93c5fd}
+html[data-theme=dark] .cycle{background:rgba(239,68,68,.12)}
+html[data-theme=dark] .myth2{box-shadow:inset 0 0 0 1px #065f46}
+html[data-theme=dark] .myth2 .mc{background:#065f46;color:#d1fae5}
+html[data-theme=dark] .msplit{background:#065f46}
+html[data-theme=dark] .msplit small{background:rgba(16,185,129,.2);color:#d1fae5}
+html[data-theme=dark] .duo.g,html[data-theme=dark] .kpts.g li{border-color:#065f46}
+html[data-theme=dark] .warn{background:rgba(245,158,11,.12);color:#fef3c7}
+html[data-theme=dark] .warn b{color:#f59e0b}
+html[data-theme=dark] .rr.g{background:rgba(16,185,129,.16)}html[data-theme=dark] .rr.y{background:rgba(245,158,11,.16)}html[data-theme=dark] .rr.r{background:rgba(239,68,68,.16)}
+html[data-theme=dark] .loop2 .ctr circle{fill:#172554}html[data-theme=dark] .loop2 .ctr text{fill:#dbeafe}
+html[data-theme=dark] .loop2 > circle:first-of-type{stroke:#1e3a8a}
+html[data-theme=dark] .loop2 [class^=ln] rect{fill:#1e3a8a;stroke:#3b82f6}
+html[data-theme=dark] .loop2 g.lit rect{fill:#2563eb}
+html[data-theme=dark] .loop2 .runner{fill:#93c5fd}
+html[data-theme=dark] .imp .dlab{color:#93c5fd}
+html[data-theme=dark] .endl{background:#172554;color:#93c5fd}
+html[data-theme=dark] .ft{background:linear-gradient(transparent,#0f172a 30%)}
+html[data-theme=dark] .nav .bk{background:#1e293b;color:#93c5fd;box-shadow:inset 0 0 0 1px #334155}
+html[data-theme=dark] .nav .nx:not(.rd){background:#172554;color:#93c5fd}
+html[data-theme=dark] .gx{background:#1e293b;color:#93c5fd}
+html[data-theme=dark] mark{background-image:linear-gradient(transparent 58%,rgba(59,130,246,.45) 58%);color:#ffffff}
+html[data-theme=dark] .imp h3{color:#93c5fd}
+html[data-theme=dark] .checks.soft li{box-shadow:inset 0 0 0 1px #334155}
+html[data-theme=dark] .checks.soft .ck{color:#93c5fd}
+html[data-theme=dark] .sp{box-shadow:inset 0 0 0 1px #334155}
+html[data-theme=dark] .nxs{background:#172554;color:#93c5fd}
+html[data-theme=dark] .it .tag{color:#93c5fd}
+html[data-theme=dark] .gr{color:rgba(226,232,240,.6)}html[data-theme=dark] .bl{color:#60a5fa}
+html[data-theme=dark] .nd.p+.dot~.nl.pl,html[data-theme=dark] .nl.pl{color:#10b981}
+/* app frame v10: dark for v9 components */
+.pg-top b{font-size:13.5px;line-height:1.35;padding-inline-end:8px}
+html[data-theme=dark] :is(.ovs,.tickw){background:#1e293b}
+html[data-theme=dark] .ovs h3{color:#ffffff}
+html[data-theme=dark] .ovn{background:#172554;color:#93c5fd}
+html[data-theme=dark] .ovs.r .ovn{background:rgba(239,68,68,.18);color:#ef4444}html[data-theme=dark] .ovs.g .ovn{background:rgba(16,185,129,.18);color:#10b981}
+html[data-theme=dark] .tick{color:#93c5fd}html[data-theme=dark] .tkh{color:#93c5fd}
+html[data-theme=dark] .quote2.qs{background:#172554;color:#e2e8f0}html[data-theme=dark] .quote2.qs b{color:#93c5fd}
+html[data-theme=dark] .opt .mend{background:rgba(16,185,129,.14);color:#d1fae5}
+html[data-theme=dark] .defb{box-shadow:inset 0 0 0 1px #3b82f6}
+html[data-theme=dark] .sky3 .pm text{fill:#1e3a8a}html[data-theme=dark] .sky3 .pm:nth-of-type(n+4) text{fill:#ffffff}
+/* ===== v11: pages ===== */
+.nav.solo{justify-content:center}.nav.solo .nx{flex:1;max-width:420px;margin:0 auto}
+.phd{display:flex;gap:12px;align-items:center;margin:2px 0 14px}
+.phd .phi{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#dbeafe;color:#1d4ed8}
+.phd.red .phi{background:rgba(239,68,68,.12);color:#ef4444}.phd.green .phi{background:#d1fae5;color:#065f46}
+.phd small{display:block;font:700 12px/1.3 var(--f-body);color:#64748b}
+.phd h2{font:700 18px/1.4 var(--f-display);color:#0f172a;margin:2px 0 0}
+.road5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 0 14px;padding:10px 6px;border-radius:14px;background:#ffffff;box-shadow:0 2px 8px rgba(30,58,138,.05)}
+.road5 span{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;min-width:0}
+.road5 b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12.5px/1 var(--f-display);background:#e2e8f0;color:#64748b}
+.road5 small{font:600 10.5px/1.25 var(--f-body);color:#64748b;overflow-wrap:anywhere}
+.road5 .dn b{background:#dbeafe;color:#1d4ed8}
+.road5.r .on b{background:#ef4444;color:#ffffff}.road5.g .on b{background:#10b981;color:#ffffff}
+.road5 .on small{color:#0f172a;font-weight:700}
+.stb{background:#ffffff;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(30,58,138,.05)}
+.stb .sph{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.stb .sph span{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#1e3a8a;color:#ffffff}
+.stb .sph h3{font:700 16px/1.4 var(--f-display);margin:0}
+.stb>p{font-size:15px;line-height:1.72}
+.addl{margin:8px 0 0;padding-inline-start:20px;display:grid;gap:8px}.addl li{font-size:14.5px;line-height:1.65}
+.lw{width:100%;height:auto;display:block;margin-bottom:8px}
+.sub3{display:grid;gap:6px;margin-top:10px}
+.s3c{padding:10px 12px;border-radius:12px;background:#ffffff}
+.s3c small{display:block;font:700 11.5px/1 var(--f-body);letter-spacing:.02em;margin-bottom:6px}
+.s3c p{font-size:14.5px;line-height:1.65}
+.sub3.ap .s3c{background:#e2e8f0}.sub3.ap small{color:#475569}.sub3.ap p{color:#334155}
+.sub3.it .s3c{background:#eff6ff;box-shadow:inset 0 3px 0 #3b82f6}.sub3.it small{color:#1d4ed8}
+.tsteps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tsteps li{display:flex;gap:8px;align-items:flex-start}
+.tsteps b{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#1d4ed8;color:#ffffff;font:700 11.5px/1 var(--f-display);margin-top:2px}
+.mode p{margin:0}
+.mend{display:flex;gap:8px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:rgba(16,185,129,.12);color:#065f46;font-weight:600;font-size:14.5px;line-height:1.65;margin-top:10px}
+.mend .ico{flex:none;color:#10b981;margin-top:2px}
+.opt+.opt{margin-top:10px}
+/* dark */
+html[data-theme=dark] .phd h2{color:#ffffff}html[data-theme=dark] .phd small{color:#93c5fd}
+html[data-theme=dark] .phd .phi{background:#172554;color:#93c5fd}
+html[data-theme=dark] :is(.road5,.stb){background:#1e293b}
+html[data-theme=dark] .road5 b{background:#334155;color:#e2e8f0}html[data-theme=dark] .road5 small{color:#93c5fd}html[data-theme=dark] .road5 .on small{color:#ffffff}
+html[data-theme=dark] .road5 .dn b{background:#172554;color:#93c5fd}
+html[data-theme=dark] .stb .sph h3{color:#ffffff}
+html[data-theme=dark] .sub3.ap .s3c{background:#334155}html[data-theme=dark] .sub3.ap small{color:#e2e8f0}html[data-theme=dark] .sub3.ap p{color:#e2e8f0}
+html[data-theme=dark] .sub3.it .s3c{background:#172554}html[data-theme=dark] .sub3.it small{color:#93c5fd}
+html[data-theme=dark] .mend{background:rgba(16,185,129,.14);color:#d1fae5}
+#pn{white-space:nowrap}
+.road5 small{font-size:10px;overflow-wrap:normal;word-break:keep-all}
+/* v12: part colours in the guide (same families as the app) */
+html[data-sec=prayer]{--accent:#1e3a8a}html[data-theme=dark][data-sec=prayer]{--accent:#60a5fa}
+html[data-sec=bad]{--accent:#ef4444}
+html[data-sec=good]{--accent:#065f46}html[data-theme=dark][data-sec=good]{--accent:#10b981}
+html[data-sec=prayer] .hero{background:linear-gradient(100deg,#fef3c7,#93c5fd 45%,#1e3a8a 80%,#172554)}
+html[data-sec=prayer] .hero h2,html[data-sec=prayer] .hero small{color:#0f172a}
+html[data-sec=prayer] .hero .hi{background:rgba(255,255,255,.6);color:#92400e}
+html[data-sec=prayer] .phd .phi{background:#fef3c7;color:#92400e}html[data-theme=dark][data-sec=prayer] .phd .phi{background:rgba(245,158,11,.16);color:#f59e0b}
+html[data-sec=bad] .nx.rd{box-shadow:0 8px 20px rgba(239,68,68,.3)}html[data-sec=good] .nx.rd{box-shadow:0 8px 20px rgba(16,185,129,.3)}
+html[data-sec=bad] .tbox{box-shadow:inset 0 0 0 2px #ef4444}html[data-sec=bad] .tickw{box-shadow:inset 0 0 0 2px #ef4444}
+html[data-sec=good] .tickw{box-shadow:inset 0 0 0 2px #10b981}html[data-sec=good] .tbox{box-shadow:inset 0 0 0 2px #10b981}
+html[data-sec=prayer] .tickw{box-shadow:inset 0 0 0 2px #f59e0b}html[data-sec=prayer] .tbox{box-shadow:inset 0 0 0 2px #f59e0b}
+.card.on{animation:pgIn .42s cubic-bezier(.215,.61,.355,1)}.card.on.back{animation-name:pgBack}
+@keyframes pgIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}@keyframes pgBack{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.card.on{animation:none}}
+/* prayer guide: blue + gold */
+html[data-sec=prayer] .nx.rd{background:linear-gradient(120deg,#1e3a8a,#3b82f6 55%,#f59e0b);box-shadow:0 8px 20px rgba(245,158,11,.3)}
+html[data-sec=prayer] .bar i.done,html[data-sec=prayer] .bar i.now::after{background:#f59e0b}
+html[data-sec=prayer] .phd h2{color:#92400e}html[data-theme=dark][data-sec=prayer] .phd h2{color:#f59e0b}
+html[data-sec=prayer] .sec,html[data-sec=prayer] .s3,html[data-sec=prayer] .fv{box-shadow:inset 0 0 0 1.5px rgba(245,158,11,.4)}
+html[data-sec=prayer] .s3n,html[data-sec=prayer] .fv span{background:linear-gradient(135deg,#1e3a8a,#f59e0b)}
+html[data-sec=prayer] .chain .cn{background:#fef3c7;color:#92400e}html[data-theme=dark][data-sec=prayer] .chain .cn{background:rgba(245,158,11,.16);color:#f59e0b}
+html[data-sec=bad] .nx.rd{background:linear-gradient(120deg,#1e3a8a,#3b82f6 55%,#ef4444)}
+html[data-sec=good] .nx.rd{background:linear-gradient(120deg,#1e3a8a,#3b82f6 55%,#10b981)}
+html[data-sec=guide] .nx.rd{background:linear-gradient(120deg,#1e3a8a,#3b82f6)}
+/* ===== spacing + consistency pass ===== */
+/* one rhythm: 14px between blocks of a page, 8px between items inside a block; connectors (arrows, joined pairs) stay at 0 by design */
+.card>*:not(.endl):not(.tickw):not(script){margin-top:0!important;margin-bottom:14px!important}
+.card>.endl{margin-top:4px}
+.sub3,.checks,.rules,.numbered,.steps3,.qs,.tsteps{gap:8px!important}
+.chain li+li{margin-top:8px}
+.two{gap:10px}
+/* Autopilot and Intentional sub-cards: the same shape, only the colour differs */
+.sub3 .s3c{border-radius:12px;box-shadow:none!important}
+.sub3.it .s3c{background:#dbeafe}
+html[data-theme=dark] .sub3.it .s3c{background:#172554}
+html[data-theme=dark] .sub3.ap .s3c{background:#334155}
+/* overview: ① gold, ② red, ③ green */
+.ovs.p{box-shadow:inset 0 3px 0 #f59e0b,0 2px 8px rgba(30,58,138,.05)}
+.ovs.p .ovn{background:#fef3c7;color:#92400e}
+html[data-theme=dark] .ovs.p .ovn{background:rgba(245,158,11,.18);color:#f59e0b}
+/* inside a box: 10px between its parts; heading → its text keeps a tighter 4–6px; arrows/connectors 0–4px */
+:is(.stb,.opt,.sec,.defc,.mode,.imp,.connb,.duo,.myth2)>*:not(.cy):not(.cya){margin-top:0!important;margin-bottom:10px!important}
+:is(.stb,.opt,.sec,.defc,.mode,.imp,.connb,.duo,.myth2)>*:last-child{margin-bottom:0!important}
+.stb .sph{margin-bottom:10px!important}
+.opt{gap:0!important}
+.ovs.p h3 .ico{color:#f59e0b}.ovs.r h3 .ico{color:#ef4444}.ovs.g h3 .ico{color:#10b981}
+/* hairlines: separate boxes that sit on the same colour (palette only) */
+:root{--hair:#dbeafe}html[data-theme=dark]{--hair:#334155}
+:is(.stb,.opt,.sec,.s3,.kpts,.fv,.road5,.ovs,.qp,.numbered li,.stmt,.defb,.imp,.connb,.loopw,.tickw,.mode,.qcard,.pzb,.cy,.note2){border:1px solid var(--hair)}
+.ovs.p{border-color:rgba(245,158,11,.35)}.ovs.r{border-color:rgba(239,68,68,.3)}.ovs.g{border-color:rgba(16,185,129,.35)}
+/* ===== v6.0.17 display edits (colours only from COLOR.html) ===== */
+/* D1: contrast labels on "ട്രാക്കിംഗ് എന്തിന്?" — bigger, bolder, higher contrast */
+.contrast small{font:800 14px/1.25 var(--f-display)!important;letter-spacing:.01em!important;margin-bottom:8px!important}
+.ca small{color:#334155!important}.cb small{color:#1d4ed8!important}
+html[data-theme=dark] .ca small{color:#ffffff!important}html[data-theme=dark] .cb small{color:#93c5fd!important}
+
+/* D3: vertical flowchart of the five steps */
+.vfc{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:14px}
+.vfc li{position:relative;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:#ffffff;border:1px solid #e2e8f0}
+.vfc li:not(:last-child)::after{content:'';position:absolute;left:31px;top:100%;width:2px;height:14px;background:currentColor;opacity:.55}
+.vfc li+li::before{content:'';position:absolute;left:27px;top:-6px;border:5px solid transparent;border-top:6px solid currentColor;border-bottom:0;opacity:.8}
+.vfc .vb{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:800 16px/1 var(--f-display);color:#ffffff}
+.vfc small{display:block;font:700 12px/1.2 var(--f-body);color:#64748b;margin-bottom:4px;letter-spacing:.02em}
+.vfc b{display:block;font:700 15.5px/1.4 var(--f-display);color:#0f172a}
+.vfc.r{color:#ef4444}.vfc.r .vb{background:#ef4444}
+.vfc.g{color:#10b981}.vfc.g .vb{background:#10b981}
+html[data-theme=dark] .vfc li{background:#1e293b;border-color:#334155}
+html[data-theme=dark] .vfc b{color:#ffffff}html[data-theme=dark] .vfc small{color:#e2e8f0;opacity:.8}
+
+/* D5: Autopilot / Intentional — one design, only the colour differs */
+.mode.ap,.mode.it{background:#ffffff!important;border:1px solid #e2e8f0!important;border-radius:18px!important;padding:14px!important}
+.mode.ap{box-shadow:inset 0 3px 0 #64748b!important}.mode.it{box-shadow:inset 0 3px 0 #3b82f6!important}
+.mode .tag{font:700 13px/1 var(--f-display)!important;padding:6px 12px!important;border-radius:99px!important;margin-bottom:10px!important}
+.ap .tag{background:#e2e8f0!important;color:#334155!important}.it .tag{background:#dbeafe!important;color:#1d4ed8!important}
+.ap .flow .ln{background:#e2e8f0!important}.it .flow .ln{background:#dbeafe!important}
+.ap .nd.s,.ap .nd.r{background:#64748b!important}.it .nd.s,.it .nd.r{background:#3b82f6!important}
+.it .nd.p{animation:none!important;box-shadow:none!important}
+.sub3 .s3c{padding:10px 12px!important;border-radius:12px!important;box-shadow:none!important}
+.sub3.ap .s3c{background:#e2e8f0!important}.sub3.it .s3c{background:#eff6ff!important}
+.sub3 small{font:700 12px/1.2 var(--f-body)!important;letter-spacing:.02em}
+.sub3.ap small{color:#475569!important}.sub3.it small{color:#1d4ed8!important}
+html[data-theme=dark] .mode.ap,html[data-theme=dark] .mode.it{background:#1e293b!important;border-color:#334155!important}
+html[data-theme=dark] .ap .tag{background:#334155!important;color:#e2e8f0!important}html[data-theme=dark] .it .tag{background:#172554!important;color:#93c5fd!important}
+html[data-theme=dark] .ap .flow .ln{background:#334155!important}html[data-theme=dark] .it .flow .ln{background:#1e3a8a!important}
+html[data-theme=dark] .sub3.ap .s3c{background:#334155!important}html[data-theme=dark] .sub3.it .s3c{background:#172554!important}
+html[data-theme=dark] .sub3.ap small{color:#e2e8f0!important}html[data-theme=dark] .sub3.it small{color:#93c5fd!important}
+
+/* D6: key statement block, standard ayah component, single question callout (3 type levels: 17 / 15 / 12) */
+.keyb{background:#ffffff;border:1px solid #e2e8f0;border-radius:18px;padding:14px 16px;box-shadow:inset 0 3px 0 #3b82f6;margin-bottom:14px}
+.keyb .kb1{font:700 17px/1.6 var(--f-display);color:#0f172a;margin:0 0 10px}
+.keyb .kb2{font-size:15px;line-height:1.7;color:#475569;margin:0}
+.ayah{background:#eff6ff!important;color:#0f172a!important;border:1px solid #dbeafe;border-radius:18px!important;padding:16px!important;text-align:center;box-shadow:none!important;margin-bottom:14px!important}
+.ayah small{background:#dbeafe!important;color:#1d4ed8!important;font:700 12px/1 var(--f-body)!important;padding:5px 10px!important}
+.ayah p.ar{color:#1e3a8a!important;border-bottom:1px solid #dbeafe!important}
+.ayah p:not(.ar){color:#334155!important;font-size:15px!important;line-height:1.75!important}
+.qcall{background:#ffffff;border:1px solid #e2e8f0;border-radius:18px;padding:14px 16px;box-shadow:inset 0 3px 0 #1e3a8a;margin-bottom:14px}
+.qcall .ql{font-size:15px;line-height:1.7;color:#475569;margin:0 0 10px}
+.qcall .qq{font:700 17px/1.6 var(--f-display);color:#1e3a8a;margin:0}
+html[data-theme=dark] .keyb,html[data-theme=dark] .qcall{background:#1e293b;border-color:#334155}
+html[data-theme=dark] .keyb .kb1{color:#ffffff}html[data-theme=dark] .keyb .kb2,html[data-theme=dark] .qcall .ql{color:#e2e8f0}
+html[data-theme=dark] .qcall{box-shadow:inset 0 3px 0 #3b82f6}html[data-theme=dark] .qcall .qq{color:#93c5fd}
+html[data-theme=dark] .ayah{background:#172554!important;border-color:#1e3a8a}
+html[data-theme=dark] .ayah small{background:#1e3a8a!important;color:#dbeafe!important}
+html[data-theme=dark] .ayah p.ar{color:#ffffff!important;border-bottom-color:#1e3a8a!important}
+html[data-theme=dark] .ayah p:not(.ar){color:#e2e8f0!important}
+
+/* D7: feedback loop — gold / blue / green / gold filled; lit node glows in its own colour */
+.loop2.d7 .grow{stroke:#3b82f6!important;opacity:.85}
+.loop2.d7 [class^=ln] rect{stroke-width:2!important;transition:stroke-width .25s,filter .25s}
+.loop2.d7 .ln0 rect{fill:#fef3c7!important;stroke:#f59e0b!important}
+.loop2.d7 .ln1 rect{fill:#dbeafe!important;stroke:#3b82f6!important}
+.loop2.d7 .ln2 rect{fill:#d1fae5!important;stroke:#10b981!important}
+.loop2.d7 .ln3 rect{fill:#fef3c7!important;stroke:#f59e0b!important}   /* E26: border style like the other nodes */
+.loop2.d7 .ln0 text{fill:#92400e}.loop2.d7 .ln1 text{fill:#1e3a8a}.loop2.d7 .ln2 text{fill:#065f46}.loop2.d7 .ln3 text{fill:#92400e}
+.loop2.d7 .ln0 .bd{fill:#f59e0b!important}.loop2.d7 .ln1 .bd{fill:#3b82f6!important}.loop2.d7 .ln2 .bd{fill:#10b981!important}.loop2.d7 .ln3 .bd{fill:#f59e0b!important}
+.loop2.d7 g.lit rect{stroke-width:4!important}
+.loop2.d7 .ln0.lit rect,.loop2.d7 .ln3.lit rect{filter:drop-shadow(0 0 8px #f59e0b)}
+.loop2.d7 .ln1.lit rect{filter:drop-shadow(0 0 8px #3b82f6)}
+.loop2.d7 .ln2.lit rect{filter:drop-shadow(0 0 8px #10b981)}
+.loop2.d7 .runner{fill:#3b82f6!important;filter:drop-shadow(0 0 6px #3b82f6)}
+html[data-theme=dark] .loop2.d7 .ln0 rect,html[data-theme=dark] .loop2.d7 .ln1 rect,html[data-theme=dark] .loop2.d7 .ln2 rect,html[data-theme=dark] .loop2.d7 .ln3 rect{fill:#1e293b!important}
+html[data-theme=dark] .loop2.d7 .ln0 text{fill:#fef3c7}html[data-theme=dark] .loop2.d7 .ln1 text{fill:#dbeafe}html[data-theme=dark] .loop2.d7 .ln2 text{fill:#d1fae5}html[data-theme=dark] .loop2.d7 .ln3 text{fill:#fef3c7}
+html[data-theme=dark] html[data-theme=dark] .loop2.d7 .ctr circle{fill:#172554}html[data-theme=dark] .loop2.d7 .ctr text{fill:#ffffff}
+
+/* D8 / D9: separated blocks, each sub-section with a real heading */
+.sec.blk{margin:0 0 14px!important}
+.bh{display:flex!important;gap:8px;align-items:center;font:700 15.5px/1.4 var(--f-display)!important;color:#1e3a8a!important;margin:0 0 10px!important}
+.bh svg{flex:none;width:18px;height:18px}
+.sec.blk:has(>.bh){box-shadow:inset 0 3px 0 #3b82f6}
+.sec.g.blk:has(>.bh){box-shadow:inset 0 3px 0 #10b981}
+.sec.blk .ev{margin:0!important}
+html[data-theme=dark] .bh{color:#93c5fd!important}
+
+/* E1 (review): Autopilot takes the Intentional design — same blue theme; only the Pause node differs */
+.mode.ap{box-shadow:inset 0 3px 0 #3b82f6!important}
+.ap .tag{background:#dbeafe!important;color:#1d4ed8!important}
+.ap .flow .ln{background:#dbeafe!important}
+.ap .nd.s,.ap .nd.r{background:#3b82f6!important}
+.sub3.ap .s3c{background:#eff6ff!important}.sub3.ap small{color:#1d4ed8!important}
+html[data-theme=dark] .ap .tag{background:#172554!important;color:#93c5fd!important}
+html[data-theme=dark] .ap .flow .ln{background:#1e3a8a!important}
+html[data-theme=dark] .sub3.ap .s3c{background:#172554!important}html[data-theme=dark] .sub3.ap small{color:#93c5fd!important}
+
+/* E3 (review): node 1 "Pause" in red — the key step; gold stays for node 4 and the ball */
+.loop2.d7 .ln0 rect{fill:#ffffff!important;stroke:#ef4444!important;stroke-width:3!important}
+.loop2.d7 .ln0 text{fill:#0f172a}.loop2.d7 .ln0 .bd{fill:#ef4444!important}
+.loop2.d7 .ln0.lit rect{filter:drop-shadow(0 0 8px #ef4444)}
+html[data-theme=dark] .loop2.d7 .ln0 rect{fill:#1e293b!important}
+html[data-theme=dark] .loop2.d7 .ln0 text{fill:#ffffff}
+.loop2.d7 g.lit.ln0 rect{stroke-width:4!important}
+
+/* E5 (review): step blocks — stage colour code (② blue+red, ③ blue+green) */
+.stb .sph{align-items:center}
+.stb .sph h3{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font:700 16.5px/1.4 var(--f-display)!important;color:#0f172a!important;margin:0}
+.stb .sck{font:700 12px/1 var(--f-body);color:#ffffff;padding:5px 10px;border-radius:99px;letter-spacing:.02em}
+section[data-g=s2] .stb{box-shadow:inset 0 3px 0 #ef4444!important}
+section[data-g=s3] .stb{box-shadow:inset 0 3px 0 #10b981!important}
+section[data-g=s2] .stb .sck{background:#ef4444}section[data-g=s3] .stb .sck{background:#10b981}
+section[data-g=s2] .stb .sph>span{background:linear-gradient(135deg,#3b82f6,#ef4444)!important;color:#ffffff!important}
+section[data-g=s3] .stb .sph>span{background:linear-gradient(135deg,#3b82f6,#10b981)!important;color:#ffffff!important}
+html[data-theme=dark] .stb .sph h3{color:#ffffff!important}
+
+/* E7 (review): every separated block carries the same thick top edge (② blue, ③ green) */
+.sec.blk{box-shadow:inset 0 3px 0 #3b82f6!important}
+.sec.g.blk{box-shadow:inset 0 3px 0 #10b981!important}
+
+/* E11 / E12 (review): loop — blue ball + blue trace ring, no arrowheads, no number badges */
+
+/* E15 / E16 (review): Liking / Wanting chart — clean lines, no fills */
+.lw3{margin:4px 0 12px}
+.lw3 .gl{stroke:#e2e8f0;stroke-width:1}
+.lw3 .ax{stroke:#64748b;stroke-width:1.5;stroke-linecap:round}
+.lw3 .ay{stroke:#e2e8f0;stroke-width:1}
+.lw3 .at{font:400 12px var(--f-body);fill:#64748b}
+.lw3 .lb{font:700 11.5px var(--f-body)}.lw3 .wr{fill:#ef4444}.lw3 .lr{fill:#3b82f6}
+.lw3 .ed{stroke:#ffffff;stroke-width:3}
+.lw3 .xm{fill:#ffffff;stroke:#64748b;stroke-width:2}
+.lw3 .xd{stroke:#64748b;stroke-width:1;stroke-dasharray:3 3}
+.lw3 .l{animation:draw 1.4s var(--ease) .2s forwards}
+.lw3 .w{animation:draw 1.8s var(--ease) 1.3s forwards}
+.lw3 .fi{opacity:0;animation:lwfi .5s ease 3.1s forwards}
+@keyframes lwfi{to{opacity:1}}
+html[data-theme=dark] .lw3 .gl,html[data-theme=dark] .lw3 .ay{stroke:#334155}
+html[data-theme=dark] .lw3 .at{fill:#e2e8f0}
+html[data-theme=dark] .lw3 .ed{stroke:#1e293b}
+html[data-theme=dark] .lw3 .xm{fill:#1e293b;stroke:#e2e8f0}
+html[data-theme=dark] .lw3 .xd{stroke:#64748b}
+@media (prefers-reduced-motion:reduce){.lw3 .fi{opacity:1}.lw3 .w,.lw3 .l{stroke-dashoffset:0}}
+
+/* E19 (review): lead line above the evaluation options */
+.evl{margin:0 0 10px;font:400 15px/1.6 var(--f-body);color:#0f172a}
+html[data-theme=dark] .evl{color:#e2e8f0}
+.sec.blk .bh+.evl{margin-top:-2px}
+</style></head><body>
+<div class="ph" id="ph"><div class="pg"><div class="pg-top"><b id="gt">Tracking method</b><span class="pgr"><span id="pn"></span><button class="gx" id="gx" aria-label="Close">✕</button></span></div><div class="bar" id="bar"></div></div><section class="card" data-g="main"><div class="hero  rv"><span class="hi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span><div><small>Introduction</small><h2>Self Regulation Mastery</h2></div></div><ol class="chain "><li class="rv" style="--i:0"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7"/><path d="M12 14 6 8"/><path d="M12 14l6-6"/><path d="M4 4h4v4"/><path d="M20 4h-4v4"/></svg></span><p>We are <mark>free to choose</mark> how we live.</p></li><li class="rv" style="--i:1"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0z"/><path d="M19 7l-3 6a3 3 0 0 0 6 0z"/><path d="M8 21h8"/></svg></span><p>Yet <mark>it is the Creator who determines the consequences</mark> of those choices.</p></li><li class="rv" style="--i:2"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg></span><p>If we want those consequences to work in our favour, we must live by the guidance He has given.</p></li><li class="rv" style="--i:3"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 10 12l4 4 6-8"/><path d="M15 8h5v5"/></svg></span><p>This course is about making the transition to such a life.</p></li><li class="rv" style="--i:4"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/></svg></span><p>This app is built on scientific principles to help you make that change effectively.</p></li></ol><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="main"><div class="phd  rv"><span class="phi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><div><small>Introduction</small><h2>The goal: from Autopilot to Intentional</h2></div></div><div class="defb rv"><span class="dtag"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7"/><path d="M12 14 6 8"/><path d="M12 14l6-6"/><path d="M4 4h4v4"/><path d="M20 4h-4v4"/></svg> Decision</span><p><mark>A decision is the conclusion we reach</mark> about what to do once we have weighed the thoughts that arise in a given situation.</p><p class="d2">At its core, the move from Autopilot to Intentional is a change in the way we make decisions.</p></div><div class="mode ap rv"><span class="tag">Autopilot</span><div class="flow"><div class="ln"></div><div class="nd s">S</div><div class="nd r">R</div><div class="dot"></div><span class="nl" style="left:8px">Stimulus</span><span class="nl" style="right:4px">Response</span></div><div class="sub3 ap"><div class="s3c rv"><small>What?</small><p>Bad habits pursued for momentary pleasure, and actions driven by social pressure.</p></div><div class="s3c rv"><small>How?</small><p>Responding to an urge without giving real thought to the consequences.</p></div><div class="s3c rv"><small>Decision</small><p>In other words, no conscious decision is made. What happens is simply a reaction, dictated by habit or by pressure from others.</p></div></div></div><div class="vs rv"><svg class="ad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15"/><path d="m6 13 6 6 6-6"/></svg></div><div class="mode it rv"><span class="tag">Intentional</span><div class="flow"><div class="ln"></div><div class="nd s">S</div><div class="nd p"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></div><div class="nd r">R</div><div class="dot"></div><span class="nl" style="left:8px">Stimulus</span><span class="nl pl">Pause</span><span class="nl" style="right:4px">Response</span></div><div class="sub3 it"><div class="s3c rv"><small>What?</small><p>A life lived by the Creator’s laws, for the sake of His acceptance.</p></div><div class="s3c rv"><small>How?</small><p>Responding to an urge only after thinking it through and being sure.</p></div><div class="s3c rv"><small>Decision</small><ol class="tsteps"><li><b>1</b><p>We Pause and weigh whether the consequences of the decision would help or harm our purpose in life.</p></li><li><b>2</b><p>Only then do we make the right decision.</p></li></ol></div></div></div><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="main"><div class="hero  rv"><span class="hi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9"/><path d="m17 6 3 3"/></svg></span><div><small>Key</small><h2>Pause: the key to change</h2></div></div><div class="keyb rv"><p class="kb1">The key to this change is the Pause: <mark>responding only after considering the consequences of an action</mark>.</p><p class="kb2">From the Qur’anic perspective, the consequences that matter most of all are those of the life after death. As the Qur’an reminds us:</p></div><div class="ayah rv"><small>Qur’an 59:18</small><p class="ar" lang="ar" dir="rtl">يَا أَيُّهَا الَّذِينَ آمَنُوا اتَّقُوا اللَّهَ وَلْتَنظُرْ نَفْسٌ مَّا قَدَّمَتْ لِغَدٍ ۖ وَاتَّقُوا اللَّهَ ۚ إِنَّ اللَّهَ خَبِيرٌ بِمَا تَعْمَلُونَ</p><p>O you who have believed, fear Allah. And let every soul look to what it has put forth for tomorrow – and fear Allah. Indeed, Allah is Aware of what you do.</p></div><div class="qcall rv"><p class="ql">The question at the heart of every Pause, then, is this:</p><p class="qq">will this action help or hinder me in meeting the Creator content in the knowledge that I have fulfilled, as fully as I could, the responsibilities He entrusted to me?</p></div><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="main"><div class="phd  rv"><span class="phi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span><div><small>Pause</small><h2>The two forms of the Pause</h2></div></div><div class="connb rv"><div class="conn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><p>In practice, the responsibilities the Creator has given us come down to two things: staying away from wrongdoing and making good deeds a habit. The Pause therefore takes two forms:</p></div><div class="brw rv"><svg class="branch" viewBox="0 0 320 64"><path d="M160 30 C160 52 80 42 80 64" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round" class="bl"/><path d="M160 30 C160 52 240 42 240 64" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" class="bl"/><rect x="118" y="2" width="84" height="30" rx="15" fill="#3b82f6"/><text x="160" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Pause</text></svg><div class="brends"><div class="be b"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span>1. Staying away from wrongdoing</span></div><div class="be g"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 15c0-3-2.5-5.5-6-5.5 0 3.5 2.5 5.5 6 5.5z"/></svg><span>2. Making good deeds a habit</span></div></div></div></div><div class="two"><div class="pzb b rv"><b class="pt"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg> 1. Staying away from wrongdoing</b><dl><dt>What</dt><dd>Wrongdoing is any action the Creator has forbidden that harms the one who does it and others.</dd><dt>When</dt><dd>When the urge for it comes</dd><dt>Ask yourself</dt><dd class="qs2"><span class="qchip">If I do this, what will I gain right now, and only for a moment?</span><span class="qa"><svg class="ad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15"/><path d="m6 13 6 6 6-6"/></svg></span><span class="qchip">And what will it cost me later, in benefits lost and in hardship?</span></dd></dl></div><div class="pzb g rv"><b class="pt"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 15c0-3-2.5-5.5-6-5.5 0 3.5 2.5 5.5 6 5.5z"/></svg> 2. Making good deeds a habit</b><dl><dt>What</dt><dd>A good deed is any action the Creator has commanded that benefits the one who does it and others.</dd><dt>When</dt><dd>When you find yourself thinking “I’ll do it later” or “I’ll do it tomorrow”</dd><dt>Ask yourself</dt><dd class="qs2"><span class="qchip">If I put it off, what will I gain right now, and only for a moment?</span><span class="qa"><svg class="ad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15"/><path d="m6 13 6 6 6-6"/></svg></span><span class="qchip">And what will I lose in return?</span></dd></dl></div></div><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="main"><div class="phd  rv"><span class="phi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span><div><small>Pause</small><h2>Discounting the Future</h2></div></div><div class="imp rv"><span class="itag"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg> Most important</span><ol class="chain mini"><li class="rv" style="--i:0"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg></span><p>There is one point here that matters above all.</p></li><li class="rv" style="--i:1"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><p>Human beings naturally give more weight to what they can have now and <mark>play down consequences that lie in the future</mark> (Discounting the Future).</p></li></ol><div class="scale rv"><div class="road"></div><div class="coin now">Now</div><div class="coin later">Later</div><span class="plab">Pause ⟶ true seriousness</span><span class="dlab" style="left:14px">Near</span><span class="dlab" style="right:14px">Far</span></div><ol class="chain mini"><li class="rv" style="--i:0"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span><p>Pausing to weigh the consequences helps us resist this tendency and take what awaits us in the life after death as seriously as it deserves.</p></li></ol></div><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="main"><div class="hero  rv"><span class="hi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span><div><small>The night Pause</small><h2>Why tracking?</h2></div></div><ol class="numbered"><li class="rv" style="--i:0"><span class="nb">1</span><p>When an urge arises, we will not always remember to Pause, especially amid the rush of modern life.</p></li><li class="rv" style="--i:1"><span class="nb">2</span><p>That is why we track every night.</p></li><li class="rv" style="--i:2"><span class="nb">3</span><p>Tracking is, in fact, a Pause of its own.</p></li><li class="rv" style="--i:3"><span class="nb">4</span><p>If the Pause before an action is about getting the decision right, <mark>tracking is about assessing</mark> how far we managed to decide that way today.</p></li></ol><div class="contrast rv"><div class="ca"><small>Autopilot</small><p>Left to itself, life tends to slip by on Autopilot.</p></div><div class="cb"><small>Feedback loop</small><p>When a daily evaluation like this creates a feedback loop, however, it <mark>develops our ability to Pause, think and decide</mark> – and that, in turn, is what allows us to correct our actions.</p></div></div><div class="loopw rv"><svg class="loop2 d7" viewBox="0 0 340 300" overflow="visible"><path class="sg sg0" d="M170.0 48.0 A102 102 0 0 1 272.0 150.0" fill="none" stroke="#ef4444" stroke-width="8" stroke-linecap="round" opacity=".35"/><path class="sg sg1" d="M272.0 150.0 A102 102 0 0 1 170.0 252.0" fill="none" stroke="#3b82f6" stroke-width="8" stroke-linecap="round" opacity=".35"/><path class="sg sg2" d="M170.0 252.0 A102 102 0 0 1 68.0 150.0" fill="none" stroke="#10b981" stroke-width="8" stroke-linecap="round" opacity=".35"/><path class="sg sg3" d="M68.0 150.0 A102 102 0 0 1 170.0 48.0" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round" opacity=".35"/><circle class="grow" cx="170" cy="150" r="102" fill="none" stroke="#93c5fd" stroke-width="3"/>
+
+<g class="ctr"><circle cx="170" cy="150" r="32" fill="#dbeafe"/><g transform="translate(161 128) scale(.75)" fill="none" stroke="#3b82f6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></g><text x="170" y="166" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">Daily</text></g><circle r="8" fill="#f59e0b" class="runner" cx="170" cy="48"/><g class="ln0"><rect x="102" y="21" width="136" height="54" rx="12"/><text x="170" y="47" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">Pause</text><text x="170" y="62" text-anchor="middle" font-size="9.5" fill="#dbeafe">(Before the action)</text></g><g class="ln1"><rect x="204" y="123" width="136" height="54" rx="12"/><text x="272" y="154" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">Action</text></g><g class="ln2"><rect x="102" y="225" width="136" height="54" rx="12"/><text x="170" y="251" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">Night tracking</text><text x="170" y="266" text-anchor="middle" font-size="9.5" fill="#dbeafe">(Evaluation)</text></g><g class="ln3"><rect x="0" y="123" width="136" height="54" rx="12"/><text x="68" y="141" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">A stronger</text><text x="68" y="155" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">Pause</text><text x="68" y="168" text-anchor="middle" font-size="9" fill="#dbeafe">(Next day)</text></g></svg></div><div class="hl rv"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><span>Make a point, then, of tracking every day, consistently and honestly.</span></div><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="main"><div class="hero  rv"><span class="hi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></span><div><small>How tracking works</small><h2>Three stages</h2></div></div><p class="ovl rv">Tracking has three stages: Prayer, Staying away from wrongdoing, and Building good habits.</p><div class="ovs p rv"><span class="ovn">①</span><div><h3><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Prayer</h3><p>It begins by putting the five daily prayers in order.</p></div></div><div class="ovs r rv"><span class="ovn">②</span><div><h3><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg> Staying away from wrongdoing</h3><p>Once prayer has been complete for 7 days, bad habits are given up one at a time.</p></div></div><div class="ovs g rv"><span class="ovn">③</span><div><h3><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 15c0-3-2.5-5.5-6-5.5 0 3.5 2.5 5.5 6 5.5z"/></svg> Building good habits</h3><p>Once prayer has been complete for 7 days, good habits are also built up one at a time.</p></div></div><div class="hl rv"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>To learn about each stage (Prayer, Staying away from wrongdoing, Building good habits) in detail, read ‘Understand the tracking method’ at the very top of that stage’s tracking page. Only after reading it and ticking ‘Understood’ can you track that stage.</span></div><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="main"><div class="hero  rv"><span class="hi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4h11v17"/><path d="M3 21h18"/><path d="M13 12h.01"/></svg></span><div><small>Conclusion</small><h2>Change is our decision</h2></div></div><ol class="chain "><li class="rv" style="--i:0"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7"/><path d="M12 14 6 8"/><path d="M12 14l6-6"/><path d="M4 4h4v4"/><path d="M20 4h-4v4"/></svg></span><p>As we said at the outset, we are free to choose how we live.</p></li><li class="rv" style="--i:1"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg></span><p>It follows that <mark>this change must begin with us</mark>.</p></li></ol><p class="ayl rv">As the Qur’an reminds us:</p><div class="ayah rv big"><small>Qur’an 13:11</small><p class="ar" lang="ar" dir="rtl">إِنَّ اللَّهَ لَا يُغَيِّرُ مَا بِقَوْمٍ حَتَّىٰ يُغَيِّرُوا مَا بِأَنفُسِهِمْ</p><p>Indeed, Allah will not change the condition of a people until they change what is in themselves.</p></div><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="s1"><div class="hero  rv"><span class="hi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><small>Stage ①</small><h2>Prayer</h2></div></div><div class="flowv"><div class="fv rv" style="--i:0"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span><p>It all begins with prayer.</p></div><div class="fva rv"><svg class="ad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15"/><path d="m6 13 6 6 6-6"/></svg></div><div class="fv rv" style="--i:1"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span><p>If night tracking is one long Pause to look back over the whole day, the five daily prayers are, in the same way, five Pauses within it.</p></div><div class="fva rv"><svg class="ad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15"/><path d="m6 13 6 6 6-6"/></svg></div><div class="fv rv" style="--i:2"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></span><p>They divide the day into five parts, giving us the chance at the end of each to stop and reflect.</p></div><div class="fva rv"><svg class="ad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15"/><path d="m6 13 6 6 6-6"/></svg></div><div class="fv rv" style="--i:3"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9"/><path d="m17 6 3 3"/></svg></span><p>That is why <mark>prayer is the foundation of the move from Autopilot to Intentional</mark>.</p></div></div><div class="rv skyw"><svg class="sky3" viewBox="0 0 340 150"><defs><linearGradient id="sk3" x1="0" x2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset=".3" stop-color="#dbeafe"/><stop offset=".62" stop-color="#93c5fd"/><stop offset=".85" stop-color="#1e3a8a"/><stop offset="1" stop-color="#172554"/></linearGradient></defs><rect width="340" height="150" rx="16" fill="url(#sk3)"/><rect class="night" width="340" height="150" rx="16" fill="#172554" opacity="0"/><line x1="8" y1="116" x2="332" y2="116" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.5"/>
+<path class="arc" d="M20 116 Q170 -64 320 116" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 5" stroke-opacity=".9"/><g class="pm" data-t="0.0"><circle cx="20.0" cy="116.0" r="5.5"/><text x="20.0" y="136.0" text-anchor="start" font-size="10.5" font-weight="700">Fajr</text></g><g class="pm" data-t="0.5"><circle cx="170.0" cy="26.0" r="5.5"/><text x="170.0" y="48.0" text-anchor="middle" font-size="10.5" font-weight="700">Dhuhr</text></g><g class="pm" data-t="0.68"><circle cx="224.0" cy="37.7" r="5.5"/><text x="224.0" y="59.7" text-anchor="middle" font-size="10.5" font-weight="700">Asr</text></g><g class="pm" data-t="0.86"><circle cx="278.0" cy="72.7" r="5.5"/><text x="278.0" y="94.7" text-anchor="middle" font-size="10.5" font-weight="700">Maghrib</text></g><g class="pm" data-t="1.0"><circle cx="320.0" cy="116.0" r="5.5"/><text x="320.0" y="136.0" text-anchor="end" font-size="10.5" font-weight="700">Isha</text></g><circle class="sunb" r="11" cx="20" cy="116" fill="#f59e0b"/></svg></div><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="s1"><div class="phd  rv"><span class="phi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/></svg></span><div><small>Stage ① · Prayer</small><h2>Three questions for each prayer</h2></div></div><div class="sec rv"><p>Each night, three questions assess how well each prayer served as a moment to look back on the hours before it:</p><div class="qs"><div class="q rv" style="--i:1"><span>1</span>Did you pray?</div><div class="q rv" style="--i:2"><span>2</span>On time and in the right way?</div><div class="q rv" style="--i:3"><span>3</span>What was the motive?</div></div></div><ol class="chain alt"><li class="rv" style="--i:0"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><p>Of these, the most important is the motive.</p></li><li class="rv" style="--i:1"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></span><p>A prayer may be driven by one of three motives: <span class="gr">mere habit</span>, <span class="gr">social pressure</span>, or <span class="bl">the Creator’s acceptance</span>.</p></li><li class="rv" style="--i:2"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span><p>The first two belong to Autopilot; the Creator’s acceptance is the one we should aim for.</p></li><li class="rv" style="--i:3"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 10 12l4 4 6-8"/><path d="M15 8h5v5"/></svg></span><p>The rest of our life tends to be as purpose-driven as our prayer.</p></li><li class="rv" style="--i:4"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><p>This analysis of motive is therefore <mark>the measure of how purpose-driven our life is</mark>.</p></li></ol><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="s1"><div class="phd  rv"><span class="phi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><div><small>Stage ① · Prayer</small><h2>What to do first</h2></div></div><div class="steps3"><div class="s3 rv"><span class="s3n">1</span><p>The first step, then, is to pray all five prayers on time, in the right way, and for the Creator’s acceptance.</p></div><div class="s3 rv"><span class="s3n">2</span><p>Only once you have done this for 7 consecutive days do you move on to the next stage.</p></div><div class="s3 rv"><span class="s3n">3</span><p>Because the 7 days must be assessed without a break, women should begin after their period has ended.</p></div></div><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="s1"><div class="phd  rv"><span class="phi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><div><small>Stage ① · Prayer</small><h2>After 7 days</h2></div></div><div class="sec blk rv"><p>Once your prayer has been complete for 7 consecutive days, the app will ask whether it has become steady. If you confirm “Yes”, <mark>a single click each day is then enough to assess it</mark>.</p><div class="qcall rv"><p class="ql">The question is:</p><p class="qq">Today, did you pray all five prayers on time, in the right way, and for the Creator’s acceptance?</p></div><p>Answering “Yes” records all five prayers as fully performed.</p></div><div class="sec blk rv"><h3 class="bh"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg> If there is a lapse</h3><ul class="checks soft"><li class="rv" style="--i:0"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>If the answer is “No”, you can record in detail which prayer fell short.</p></li><li class="rv" style="--i:1"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>Your prayer then returns to the 7-day training.</p></li><li class="rv" style="--i:2"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>Your current habits carry on as usual in the meantime.</p></li><li class="rv" style="--i:3"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>No new habit can be started, however, until your prayer has again been complete for 7 days.</p></li></ul></div><div class="sec blk rv"><ul class="checks soft"><li class="rv" style="--i:0"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>Women can record the prayers from which they are exempt as “Exempt”, either all at once or one by one.</p></li><li class="rv" style="--i:1"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>Being exempt is not counted as a lapse.</p></li></ul></div><div class="warn rv"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg><p><b>Note:</b> Missing a single day of tracking breaks the 7-day run, even if everything was done right that day. You would then have to start again, so be sure to track every day.</p></div><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="s2"><div class="hero red rv"><span class="hi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><div><small>Stage ②</small><h2>Staying away from wrongdoing</h2></div></div><div class="stmt rv"><span class="si"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span><p class="big">When prayer is in order, its true effect should show in the strength it gives us to stay away from wrongdoing.</p></div><div class="ayah rv"><small>Qur’an 29:45</small><p class="ar" lang="ar" dir="rtl">إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنكَرِ</p><p>Indeed, prayer prohibits immorality and wrongdoing.</p></div><div class="kpts "><ul><li class="rv" style="--i:0"><span class="kc"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 10 12l4 4 6-8"/><path d="M15 8h5v5"/></svg></span><p>Once 7 days of complete prayer are behind you, the next stage is giving up bad habits.</p></li><li class="rv" style="--i:1"><span class="kc"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg></span><p>Trying to change them all at once is a recipe for failure.</p></li></ul><div class="kkey rv"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9"/><path d="m17 6 3 3"/></svg><p>Take them, then, one at a time.</p></div></div><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="s2"><div class="phd red rv"><span class="phi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></span><div><small>Stage ② · Wrongdoing</small><h2>Which habit should you start with?</h2></div></div><ol class="chain flat"><li class="rv" style="--i:0"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></span><p>Some of the most common bad habits today are misuse of the mobile phone, unhealthy eating, unnecessary spending and wasting time.</p></li><li class="rv" style="--i:1"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><p>We begin with misuse of the mobile phone; the next habit on the list stays locked until the current one is under control.</p></li><li class="rv" style="--i:2"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span><p>Habits that are not on the list, such as the use of intoxicants, can be added under “Other” at any time – though here, too, only one at a time.</p></li><li class="rv" style="--i:3"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg></span><p>You can also give each one a short label as a reminder (for example, “Other bad habit 1 · Intoxicants”). You can change it later by clicking ✎.</p></li></ol><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="s2"><div class="phd red rv"><span class="phi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><small>Stage ② · Wrongdoing</small><h2>How can we change? — The Delay method</h2></div></div><div class="defc rv"><p class="pr"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg> <span>No habit can be changed overnight or all at once.</span></p><div class="dterm"><p>The science-based method for changing a habit is Delay: when an urge arises, we do not respond immediately; we consider the consequences and put it off.</p></div><p class="ld">When the urge comes, follow these five steps:</p></div><ol class="vfc r"><li class="rv" style="--i:0"><span class="vb">1</span><div><small>Step 1</small><b>Pause</b></div></li><li class="rv" style="--i:1"><span class="vb">2</span><div><small>Step 2</small><b>Weigh the consequences</b></div></li><li class="rv" style="--i:2"><span class="vb">3</span><div><small>Step 3</small><b>Recognise the trap</b></div></li><li class="rv" style="--i:3"><span class="vb">4</span><div><small>Step 4</small><b>Make the opposite decision</b></div></li><li class="rv" style="--i:4"><span class="vb">5</span><div><small>Step 5</small><b>Shift your focus</b></div></li></ol><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="s2"><div class="phd red rv"><span class="phi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span><div><small>Stage ② · Wrongdoing</small><h2>Steps 1, 2</h2></div></div><div class="road5 r rv"><span class="on"><b>1</b><small>Pause</small></span><span class="on"><b>2</b><small>Consequences</small></span><span class=""><b>3</b><small>Trap</small></span><span class=""><b>4</b><small>Decision</small></span><span class=""><b>5</b><small>Shift focus</small></span></div><div class="stb rv"><div class="sph"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span><h3><small class="sck">Step 1</small>Pause</h3></div><p>When the urge comes, don’t respond straight away; hold back for a moment.</p></div><div class="stb rv"><div class="sph"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0z"/><path d="M19 7l-3 6a3 3 0 0 0 6 0z"/><path d="M8 21h8"/></svg></span><h3><small class="sck">Step 2</small>Weigh the consequences</h3></div><div class="qpair"><div class="qp"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/></svg><p>What would I gain right now, and only for a moment?</p></div><div class="qarr"><svg class="ad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15"/><path d="m6 13 6 6 6-6"/></svg></div><div class="qp qp2"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/></svg><p>And what would it cost me later, in benefits lost and in hardship?</p></div><p class="note2">(Always keep in mind Discounting the Future, our tendency to play down what lies ahead.)</p></div></div><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="s2"><div class="phd red rv"><span class="phi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></span><div><small>Stage ② · Wrongdoing</small><h2>Step 3</h2></div></div><div class="road5 r rv"><span class="dn"><b>1</b><small>Pause</small></span><span class="dn"><b>2</b><small>Consequences</small></span><span class="on"><b>3</b><small>Trap</small></span><span class=""><b>4</b><small>Decision</small></span><span class=""><b>5</b><small>Shift focus</small></span></div><div class="stb rv"><div class="sph"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></span><h3><small class="sck">Step 3</small>Recognise the trap</h3></div><p>Even after weighing the consequences and trying to put it off, we sometimes give in.</p><div class="quote2">The main reason is a single thought: “Just this one last time, never again”.</div><p class="trapl"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg> That thought is a trap.</p><div class="cycle"><div class="cy rv" style="--i:0"><span>1</span><p>Telling ourselves it is the last time, we do it once more.</p></div><div class="cya"><svg class="ad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15"/><path d="m6 13 6 6 6-6"/></svg></div><div class="cy rv" style="--i:1"><span>2</span><p>Yet every repetition deepens the addiction.</p></div><div class="cya"><svg class="ad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15"/><path d="m6 13 6 6 6-6"/></svg></div><div class="cy rv" style="--i:2"><span>3</span><p>As the addiction grows, holding back the next time becomes harder still.</p></div><div class="cyb"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg><span>And so the trap closes into a vicious circle.</span></div></div><p class="lead2">To understand how powerful this trap is, we need to see how addiction works in the brain. You can read about this on the next screen.</p></div><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="s2"><div class="phd red rv"><span class="phi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></span><div><small>Stage ② · Wrongdoing</small><h2>The addiction trap: in the brain</h2></div></div><div class="sec rv"><svg class="lw lw2 lw3" viewBox="0 0 340 158" role="img" aria-label="Wanting (desire), Liking (enjoyment)"><line class="gl" x1="36" y1="51" x2="250" y2="51"/><line class="gl" x1="36" y1="78" x2="250" y2="78"/><line class="gl" x1="36" y1="105" x2="250" y2="105"/><line class="ay" x1="36" y1="24" x2="36" y2="132"/><line class="ax" x1="36" y1="132" x2="250" y2="132"/><text class="at" x="36" y="14">Strength</text><text class="at" x="250" y="150" text-anchor="end">Repetition</text><line class="xd fi" x1="167.2" y1="87.5" x2="167.2" y2="132"/><path class="l" pathLength="300" d="M36 70 C110 72 180 84 250 92" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/><path class="w" pathLength="300" d="M36 126 C110 124 140 112 165 84 C190 56 220 36 250 32" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/><circle class="xm fi" cx="167.2" cy="81.5" r="5"/><circle class="ed fi" cx="250" cy="32" r="5" fill="#ef4444"/><circle class="ed fi" cx="250" cy="92" r="5" fill="#3b82f6"/><text class="lb fi wr" x="260" y="30">Wanting</text><text class="lb fi wr" x="260" y="43">(desire)</text><text class="lb fi lr" x="260" y="90">Liking</text><text class="lb fi lr" x="260" y="103">(enjoyment)</text></svg><p>In the brain, pleasure works in two ways:</p><ol class="addl"><li><b>Liking:</b> the enjoyment we feel while doing something.</li><li><b>Wanting:</b> the desire to experience again what we once enjoyed. This is natural.</li><li><b>With repetition:</b> the enjoyment does not necessarily increase, but the wanting keeps growing.</li><li><b>Urge:</b> an urge is any situation that awakens this wanting. Each time we give in to an urge, the wanting grows stronger and our ability to resist weakens. Doing it “one last time” therefore only feeds the wanting.</li><li><b>Regaining control:</b> when an urge comes, don’t give in to the wanting at once; hold it back with Delay. Each time you do, the wanting loses some of its force and your ability to resist returns.</li></ol></div><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="s2"><div class="phd red rv"><span class="phi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></span><div><small>Stage ② · Wrongdoing</small><h2>Steps 4, 5</h2></div></div><div class="road5 r rv"><span class="dn"><b>1</b><small>Pause</small></span><span class="dn"><b>2</b><small>Consequences</small></span><span class="dn"><b>3</b><small>Trap</small></span><span class="on"><b>4</b><small>Decision</small></span><span class="on"><b>5</b><small>Shift focus</small></span></div><div class="stb rv"><div class="sph"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></span><h3><small class="sck">Step 4</small>Make the opposite decision</h3></div><div class="quote2">“I’m not doing it now, whatever happens. If it really matters, it can wait.”</div><p class="note2">(This is not permission to do it later. Trying to stop completely in one go can cause distress, and that distress can lead us straight back to the habit. Allowing the mind this “later” is a way of avoiding that.)</p></div><div class="stb rv"><div class="sph"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><h3><small class="sck">Step 5</small>Shift your focus</h3></div><ul class="checks "><li class="rv" style="--i:0"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>An urge regains its strength when the mind keeps dwelling on it. Turn straight away, then, to some other worthwhile activity.</p></li><li class="rv" style="--i:1"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>Decide in advance what that activity will be. Left until the moment itself, the decision may not come quickly.</p></li><li class="rv" style="--i:2"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>For example, when the urge to pick up your phone comes, put it aside and go for a walk.</p></li><li class="rv" style="--i:3"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>An urge stays strong only for a short time. Once your attention moves elsewhere, it gradually fades.</p></li></ul></div><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="s2"><div class="phd red rv"><span class="phi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><div><small>Stage ② · Wrongdoing</small><h2>How is it evaluated each day?</h2></div></div><div class="sec blk rv"><p class="evl">When tracking, answer the question “When the urge for this came today, what did you do?” by choosing one of these:</p><div class="ev"><div class="g"><i></i>Weighed the consequences and stayed fully away</div><div class="y"><i></i>Thought it over and delayed, but gave in later</div><div class="r"><i></i>Gave in at once, without a second thought</div><div class="z"><i></i>No urge today</div></div></div><div class="sec blk rv"><h3 class="bh"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg> If the urge came more than once:</h3><div class="rules"><div class="rr g rv" style="--i:0"><i></i><p>Green if you stayed fully away every time.</p></div><div class="rr y rv" style="--i:1"><i></i><p>Yellow if you held back only partly.</p></div><div class="rr r rv" style="--i:2"><i></i><p>Red if you gave in straight away without a single Pause.</p></div></div></div><div class="sec blk rv"><ul class="checks soft"><li class="rv" style="--i:0"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>A day without any urge also counts as green in the 7-day run.</p></li><li class="rv" style="--i:1"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>You won’t be asked this on the day you choose a habit from the list; the question starts the following day.</p></li></ul></div><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="s2"><div class="phd red rv"><span class="phi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 10 12l4 4 6-8"/><path d="M15 8h5v5"/></svg></span><div><small>Stage ② · Wrongdoing</small><h2>When does the next habit start?</h2></div></div><div class="sec blk rv"><ul class="checks "><li class="rv" style="--i:0"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>Aim to bring each habit under control within 7 days at most.</p></li><li class="rv" style="--i:1"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>After 7 consecutive green days, the app will ask whether the habit is under control, and the next habit begins only once you confirm “Yes”.</p></li><li class="rv" style="--i:2"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>From then on, a single click each day is enough to assess a habit under control.</p></li></ul></div><div class="sec blk rv"><h3 class="bh"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg> If there is a lapse</h3><ul class="checks soft"><li class="rv" style="--i:0"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>If you lapse, the habit returns to training, and the next habit on the list stays locked until it is under control again.</p></li><li class="rv" style="--i:1"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>Repeated cycles of lapsing and recovering make control ever harder.</p></li><li class="rv" style="--i:2"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>Once a habit is under control, then, do your best to keep it that way.</p></li></ul></div><div class="warn rv"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg><p><b>Note:</b> Missing a day of tracking breaks the 7-day run, even if the habit was kept that day.</p></div><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="s3"><div class="hero green rv"><span class="hi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 15c0-3-2.5-5.5-6-5.5 0 3.5 2.5 5.5 6 5.5z"/></svg></span><div><small>Stage ③</small><h2>Building good habits</h2></div></div><div class="kpts g"><ul><li class="rv" style="--i:0"><span class="kc"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 15c0-3-2.5-5.5-6-5.5 0 3.5 2.5 5.5 6 5.5z"/></svg></span><p>Staying away from wrongdoing must go hand in hand with building good habits. Once 7 days of complete prayer are behind you, therefore, this stage can begin alongside the work on bad habits.</p></li><li class="rv" style="--i:1"><span class="kc"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><p>In truth, everyone wants to do good; what holds us back is <mark>our habit of putting things off (Procrastination)</mark>.</p></li></ul><div class="kkey rv"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9"/><path d="m17 6 3 3"/></svg><p>Overcoming that habit is the key to success.</p></div></div><div class="ayah rv"><small>Qur’an 75:13</small><p class="ar" lang="ar" dir="rtl">يُنَبَّأُ الْإِنسَانُ يَوْمَئِذٍۭ بِمَا قَدَّمَ وَأَخَّرَ</p><p>Man will be informed that Day of what he sent ahead and kept back.</p></div><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="s3"><div class="phd green rv"><span class="phi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></span><div><small>Stage ③ · Good deeds</small><h2>Which habit should you start with?</h2></div></div><ol class="chain flat g"><li class="rv" style="--i:0"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><p>Here, too, we take them one at a time.</p></li><li class="rv" style="--i:1"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span><p>We begin with sleep, because it shapes the whole day: going to bed early after Isha and waking before the call to Fajr.</p></li><li class="rv" style="--i:2"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></span><p>Hygiene, exercise and learning then follow, one by one.</p></li><li class="rv" style="--i:3"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><p>The next habit on the list can be chosen only once the current one has become a habit.</p></li><li class="rv" style="--i:4"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span><p>Good deeds that are not on the list can be added one after another under “Other”. These are mainly of two kinds.</p></li><li class="rv" style="--i:5"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span><p>The first are traits of character that we must cultivate, such as noticing and meeting the needs of others.</p></li><li class="rv" style="--i:6"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><p>The second are activities planned with larger goals in mind. Such activities are carried out in small stages. The goal is reached only when each stage is completed without fail. Adding them here helps you carry them out consistently.</p></li><li class="rv" style="--i:7"><span class="cn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg></span><p>You can also give each one a short label as a reminder (for example, “Other good habit 1 · Service”).</p></li></ol><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="s3"><div class="phd green rv"><span class="phi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2"/><path d="M5 4 3 6"/><path d="m19 4 2 2"/></svg></span><div><small>Stage ③ · Good deeds</small><h2>How can we change? — Starting Now</h2></div></div><div class="defc rv"><p class="pr"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg> <span>As noted earlier, the main obstacle to doing good is the habit of putting things off: “I’ll do it later”, “I’ll do it tomorrow”.</span></p><div class="dterm"><p>The method for overcoming it is Starting Now:</p></div><p class="ld">the moment you find yourself thinking that way, follow these five steps:</p></div><ol class="vfc g"><li class="rv" style="--i:0"><span class="vb">1</span><div><small>Step 1</small><b>Pause</b></div></li><li class="rv" style="--i:1"><span class="vb">2</span><div><small>Step 2</small><b>Weigh the consequences</b></div></li><li class="rv" style="--i:2"><span class="vb">3</span><div><small>Step 3</small><b>Recognise the trap</b></div></li><li class="rv" style="--i:3"><span class="vb">4</span><div><small>Step 4</small><b>Make the opposite decision</b></div></li><li class="rv" style="--i:4"><span class="vb">5</span><div><small>Step 5</small><b>Start small</b></div></li></ol><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="s3"><div class="phd green rv"><span class="phi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span><div><small>Stage ③ · Good deeds</small><h2>Steps 1, 2</h2></div></div><div class="road5 g rv"><span class="on"><b>1</b><small>Pause</small></span><span class="on"><b>2</b><small>Consequences</small></span><span class=""><b>3</b><small>Trap</small></span><span class=""><b>4</b><small>Decision</small></span><span class=""><b>5</b><small>Start small</small></span></div><div class="stb rv"><div class="sph"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span><h3><small class="sck">Step 1</small>Pause</h3></div><p>When the thought “I’ll do it later” or “I’ll do it tomorrow” comes, stop for a moment rather than acting on it.</p></div><div class="stb rv"><div class="sph"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0z"/><path d="M19 7l-3 6a3 3 0 0 0 6 0z"/><path d="M8 21h8"/></svg></span><h3><small class="sck">Step 2</small>Weigh the consequences</h3></div><div class="qpair"><div class="qp"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/></svg><p>What would I gain right now, and only for a moment, by putting it off?</p></div><div class="qarr"><svg class="ad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15"/><path d="m6 13 6 6 6-6"/></svg></div><div class="qp qp2"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/></svg><p>And what would it cost me later, in benefits lost and in hardship?</p></div><p class="note2">(Always keep in mind Discounting the Future, our tendency to play down what lies ahead.)</p></div></div><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="s3"><div class="phd green rv"><span class="phi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></span><div><small>Stage ③ · Good deeds</small><h2>Step 3</h2></div></div><div class="road5 g rv"><span class="dn"><b>1</b><small>Pause</small></span><span class="dn"><b>2</b><small>Consequences</small></span><span class="on"><b>3</b><small>Trap</small></span><span class=""><b>4</b><small>Decision</small></span><span class=""><b>5</b><small>Start small</small></span></div><div class="stb rv"><div class="sph"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></span><h3><small class="sck">Step 3</small>Recognise the trap</h3></div><p>Even after weighing what we stand to gain and lose, we sometimes put it off again.</p><div class="quote2 qs">The main reason is a single thought: <b>“Let today go; I’ll make a better start tomorrow”</b>.</div><p class="trapl"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg> That thought is a trap.</p><p>Tomorrow, after all, neither we nor our circumstances will have changed, so the same thought will return. And so the good keeps slipping from one day to the next.</p><p class="lead2">This thought springs mainly from two causes. You can read about them on the next two screens.</p></div><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="s3"><div class="phd green rv"><span class="phi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span><div><small>Stage ③ · Good deeds</small><h2>Reason one: the pull of pleasure</h2></div></div><div class="opt o1 rv"><p>The same pleasure we saw at work in wrongdoing can also keep us from starting something good. Suppose someone has decided to wake up early. When the moment comes and they feel like going back to sleep, the mind says:</p><div class="quote3">“Well then, I’ll just sleep in today and start tomorrow.”</div></div><div class="opt o1 rv"><p>If that pleasure comes from an addiction, its pull is stronger still. Suppose someone who is addicted to their phone has decided to go to bed early. When the time comes and they feel a strong urge to use the phone, the mind says:</p><div class="quote3">“Well then, I’ll use it just for today, then stop and start tomorrow.”</div><p class="so"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> <span>This is the same “one last time” thinking we saw with wrongdoing.</span></p></div><div class="mend rv"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg> <span>But the same desire will be there tomorrow. Addiction subsides only gradually, through the Delay method. So rather than waiting for it to fade, start today. What is more, a bad habit is easier to give up when we also do the good that counters it.</span></div><p class="lead2 rv">You can read about the second reason for putting things off on the next screen.</p><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="s3"><div class="phd green rv"><span class="phi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><div><small>Stage ③ · Good deeds</small><h2>Reason two: wanting to improve the work first</h2></div></div><div class="opt o2 rv"><p>Beyond habits, another major obstacle arises when we plan and carry out larger good deeds in life: the wish to improve the work further before we begin. When the time comes to act on something we have planned, questions like these arise:</p><div class="quote3">“Am I fully prepared? Do I understand enough? If I do it now, will it turn out the way I intended?”</div><p>Then the mind says:</p><div class="quote3">“In that case, let me prepare a little more and start tomorrow, or a little later.”</div><p class="so"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> <span>When we keep postponing in the hope of improving things further, the work may never begin, and “tomorrow” keeps receding.</span></p></div><div class="mend rv"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg> <span>Acting without any thought at all is not wise either; planning and reflection have their place. The problem arises when the thinking goes on unchecked. A task improves not by being endlessly thought about and postponed, but by being done and corrected along the way. Starting early therefore saves time and gives us more room to improve the work.</span></div><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="s3"><div class="phd green rv"><span class="phi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></span><div><small>Stage ③ · Good deeds</small><h2>Steps 4, 5</h2></div></div><div class="road5 g rv"><span class="dn"><b>1</b><small>Pause</small></span><span class="dn"><b>2</b><small>Consequences</small></span><span class="dn"><b>3</b><small>Trap</small></span><span class="on"><b>4</b><small>Decision</small></span><span class="on"><b>5</b><small>Start small</small></span></div><div class="stb rv"><div class="sph"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></span><h3><small class="sck">Step 4</small>Make the opposite decision</h3></div><p>To overcome “from tomorrow” thinking, decide:</p><div class="quote2">“I’m starting now, whatever happens. If there are shortcomings, I can fix them later.”</div></div><div class="stb rv"><div class="sph"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2"/><path d="M5 4 3 6"/><path d="m19 4 2 2"/></svg></span><h3><small class="sck">Step 5</small>Start small</h3></div><ul class="checks "><li class="rv" style="--i:0"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>Reluctance sets in when we think about the whole task at once. Keep only its first part in mind, then, and begin straight away.</p></li><li class="rv" style="--i:1"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>Decide in advance what that first part will be. That way, when the time comes, you can act quickly without further deliberation.</p></li><li class="rv" style="--i:2"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>If you have decided to wake up early, for example, the first part might be ‘when the alarm rings, throw off the blanket and sit up in bed’. Don’t think about what comes next; just do that, quickly.</p></li><li class="rv" style="--i:3"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>The hardest part is usually this first moment. Once you are past it, the rest is much easier to complete.</p></li></ul></div><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section><section class="card" data-g="s3"><div class="phd green rv"><span class="phi"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><div><small>Stage ③ · Good deeds</small><h2>Evaluation, next habit</h2></div></div><div class="sec g blk rv"><h3 class="bh"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> How is it evaluated each day?</h3><p class="evl">When tracking, answer the question “Did you keep it today?” by choosing one of these:</p><div class="ev two2"><div class="g"><i></i>Kept</div><div class="r"><i></i>Not kept</div></div></div><div class="sec g blk rv"><ul class="checks soft"><li class="rv" style="--i:0"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>You won’t be asked this on the day you choose a habit from the list; the question starts the following day.</p></li></ul></div><div class="sec g blk rv"><h3 class="bh"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 10 12l4 4 6-8"/><path d="M15 8h5v5"/></svg> When does the next habit start?</h3><ul class="checks "><li class="rv" style="--i:0"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>Aim to make each good deed a habit within 7 days at most.</p></li><li class="rv" style="--i:1"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>Once you have kept it for 7 consecutive days and confirmed that it has become a habit, move on to the next.</p></li><li class="rv" style="--i:2"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><p>If you lapse, the habit returns to training, and the next habit on the list stays locked until it has become a habit again.</p></li></ul></div><div class="warn rv"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg><p><b>Note:</b> Missing a day of tracking breaks the 7-day run, even if the habit was kept that day.</p></div><p class="endl" data-end></p><div class="tickw"><label class="tick"><input type="checkbox" class="tk" disabled><span class="tbox">✓</span><span>Understood</span></label><p class="tkh">Tick this once you have read the whole card.</p></div></section></div>
+<div class="ft" id="ft"><div class="nav"><button class="bk" id="bk" disabled>‹ Back</button><button class="nx" id="nx" disabled>Next ›</button></div></div>
+<script>/* v9 guide engine: main guide + single stage cards, strict reading order, first-time tick */
+const cards=[...document.querySelectorAll('.card')],ft=document.getElementById('ft'),ph=document.getElementById('ph'),nx=document.getElementById('nx'),bk=document.getElementById('bk'),barEl=document.getElementById('bar');
+const SEQ={};cards.forEach((c,i)=>{(SEQ[c.dataset.g]=SEQ[c.dataset.g]||[]).push(i)}),TITLE={main:'Tracking method',s1:'Tracking method · Prayer',s2:'Tracking method · Wrongdoing',s3:'Tracking method · Good deeds'};
+const FR=window.frameElement,PRM=new URLSearchParams(location.hash.slice(1)),GK=(FR&&FR.dataset.k)||PRM.get('k')||'main',GFIRST=((FR&&FR.dataset.first)||PRM.get('first'))==='1';
+const PAR=m=>{try{if(m==='done'&&parent.srmGuideDone)return parent.srmGuideDone(GK);if(parent.closeGuide)return parent.closeGuide()}catch(e){}try{parent.postMessage({srmGuide:m},'*')}catch(e){}};
+let seq=[],pos=0,key='main',first=false,preview=false,ret=null,bar=[];
+function pad(){ph.style.paddingBottom=(ft.offsetHeight+24)+'px'}new ResizeObserver(pad).observe(ft);
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+const reveal=cd=>cd.querySelectorAll('.rv:not(.in)').forEach(el=>io.observe(el));
+const cur=()=>cards[seq[pos]],isLast=()=>pos===seq.length-1;
+function seenInfo(cd){const s=[...cd.querySelectorAll('.stp button')];return{n:s.filter(b=>b.classList.contains('seen')).length,t:s.length}}
+function readPct(){const h=document.documentElement,max=h.scrollHeight-innerHeight;return max<=8?100:Math.min(100,scrollY/max*100)}
+function isRead(cd){const{n,t}=seenInfo(cd);return cd.dataset.read==='1'&&n>=t}
+function endText(cd){const e=cd.querySelector('[data-end]'),{n,t}=seenInfo(cd);const cnt=cd.querySelector('.cnt');
+ if(cnt){cnt.innerHTML=n<t?`Read: <b>${n}</b> / ${t}`:'✓ All five steps read';cnt.classList.toggle('ok',n>=t)}
+ e.classList.toggle('todo',n<t);e.onclick=null;
+ if(n<t){e.textContent=`${t-n} more steps to read — click here`;e.onclick=()=>{const sb=[...cd.querySelectorAll('.stp button')],k=sb.findIndex(b=>!b.classList.contains('seen'));if(k>=0){sb[k].click();sb[k].scrollIntoView({block:'center',behavior:'smooth'})}};e.hidden=false;return}
+ if(!isLast()){e.textContent='If this is clear, click ‘Next’ to read on.';e.hidden=false}
+ else if(first&&!preview){e.textContent='If you have read and understood it, tick ‘Understood’ below.';e.hidden=false}
+ else e.hidden=true}
+function chk(){const cd=cur();if(!cd)return;const p=readPct();bar[pos]&&bar[pos].style.setProperty('--p',p+'%');if(p>=96)cd.dataset.read='1';
+ const ok=isRead(cd)||(!first&&!preview?true:false)||preview,tk=cd.querySelector('.tk');
+ if(isLast()&&first&&!preview){tk.disabled=!isRead(cd);cd.querySelector('.tkh').textContent=isRead(cd)?'':'Tick this once you have read the whole card.';nx.disabled=!(isRead(cd)&&tk.checked)}
+ else nx.disabled=!(isRead(cd)||!first||preview);
+ nx.classList.toggle('rd',!nx.disabled);endText(cd)}
+function show(i,dir){cards.forEach(x=>x.classList.remove('on','back','last','tickon'));pos=i;const cd=cur();cd.classList.toggle('back',dir<0);cd.classList.add('on');
+ cd.classList.toggle('tickon',isLast()&&first&&!preview);
+ bar.forEach((b,k)=>{b.className=k<pos?'done':k===pos?'now':'';b.style.setProperty('--p','0%')});
+ document.getElementById('pn').textContent=seq.length>1?(pos+1)+' / '+seq.length:'';
+ bk.disabled=pos===0;bk.hidden=seq.length===1;document.querySelector('.nav').classList.toggle('solo',seq.length===1);nx.textContent=isLast()?'Understood ✓':'Next ›';
+ window.scrollTo(0,0);reveal(cd);requestAnimationFrame(()=>{pad();chk()})}
+function openG(k,opt={}){document.documentElement.dataset.sec={main:'guide',s1:'prayer',s2:'bad',s3:'good'}[k]||'guide';key=k;seq=SEQ[k];preview=false;first=GFIRST;ret=null;
+ document.getElementById('gt').textContent=TITLE[k];
+ barEl.innerHTML='<i></i>'.repeat(seq.length);bar=[...barEl.children];barEl.hidden=seq.length===1;
+show(0,1)}
+function closeG(){PAR('close')}
+nx.onclick=()=>{if(nx.disabled)return;if(!isLast())return show(pos+1,1);if(first)return PAR('done');PAR('close')};
+bk.onclick=()=>{if(pos>0)show(pos-1,-1)};document.getElementById('gx').onclick=closeG;
+addEventListener('scroll',chk,{passive:true});addEventListener('resize',chk);
+cards.forEach(cd=>{const tk=cd.querySelector('.tk');tk.onchange=chk;
+ const sb=[...cd.querySelectorAll('.stp button')],sp=[...cd.querySelectorAll('.sp')];
+ const open=i=>{sb.forEach(x=>x.classList.remove('on'));sp.forEach(x=>x.classList.remove('on'));sb[i].classList.add('on','seen');sp[i].classList.add('on');chk()};
+ sb.forEach((b,i)=>b.onclick=()=>open(i));
+ sp.forEach((s,i)=>{const b=s.querySelector('.nxs');if(b)b.onclick=()=>{if(i<sp.length-1){open(i+1);sb[i+1].scrollIntoView({block:'center',behavior:'smooth'})}}});
+ cd.querySelectorAll('.more').forEach(m=>{const body=m.nextElementSibling;m.onclick=()=>{m.classList.toggle('op');body.classList.toggle('on');chk()};
+  const g=body.querySelector('.gotit');if(g)g.onclick=()=>{m.classList.remove('op');body.classList.remove('on');m.scrollIntoView({block:'center',behavior:'smooth'});chk()}});
+ });
+let x0=null,y0=null;addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){dx<0?nx.click():bk.click()}x0=null});
+/* sky: sun → moon along one curve, markers light as reached */
+(()=>{const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('.sky3').forEach(svg=>{const arc=svg.querySelector('.arc'),L=arc.getTotalLength(),b=svg.querySelector('.sunb'),night=svg.querySelector('.night'),pm=[...svg.querySelectorAll('.pm')],card=svg.closest('.card');
+ const ts=pm.map(g=>+g.dataset.t);const P=10000;let t0=null,was=false;
+ const tAt=u=>{let lo=0,hi=L;for(let k=0;k<22;k++){const m=(lo+hi)/2,pt=arc.getPointAtLength(m);(pt.x<20+300*u?lo=m:hi=m)}return arc.getPointAtLength(lo)};
+ function frame(u){const x=20+300*u,pt=tAt(u);b.setAttribute('cx',pt.x.toFixed(1));b.setAttribute('cy',pt.y.toFixed(1));
+  const mg=.86,isNight=u>mg;b.setAttribute('fill',isNight?'#ffffff':'#f59e0b');b.setAttribute('r',isNight?9:11);
+  night.setAttribute('opacity',(Math.max(0,(u-.7)/.3)*.55).toFixed(2));pm.forEach((g,k)=>g.classList.toggle('lit',u>=ts[k]-.01))}
+ if(RM){frame(1);return}
+ (function loop(now){const on=card.classList.contains('on');if(on&&!was)t0=now;was=on;if(on){const e=(now-t0)%(P+1500);frame(Math.min(1,e/P))}requestAnimationFrame(loop)})(performance.now())})})();
+
+openG(GK);
+/* v6: loop ball + box highlight on one clock */
+(()=>{const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('.loop2').forEach(svg=>{
+ const ball=svg.querySelector('.runner'),ring=svg.querySelector('.grow'),nodes=[0,1,2,3].map(k=>svg.querySelector('.ln'+k)),card=svg.closest('.card');
+ const P=8000,CX=170,CY=150,R=102;let t0=null,wasOn=false;
+ if(RM){nodes.forEach(n=>n.classList.add('lit'));return}
+ function f(now){const on=card.classList.contains('on');if(on&&!wasOn)t0=now;wasOn=on;
+  if(on){const e=now-t0,cyc=Math.floor(e/P),ph=(e%P)/P,a=-Math.PI/2+ph*2*Math.PI;
+   ball.setAttribute('cx',(CX+R*Math.cos(a)).toFixed(1));ball.setAttribute('cy',(CY+R*Math.sin(a)).toFixed(1));
+   nodes.forEach((n,k)=>{let d=Math.abs(ph-k/4);d=Math.min(d,1-d);n.classList.toggle('lit',d<0.09)});
+   ring.style.strokeWidth=(2+Math.min(cyc,6)*1.2+ph*1.2).toFixed(2)}
+  requestAnimationFrame(f)}
+ requestAnimationFrame(f)})})();
+</script></body></html>
